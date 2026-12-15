@@ -13,7 +13,8 @@ async function loadEnv() {
 await loadEnv();
 const port = Number(process.env.PORT || 8000);
 const root = process.cwd();
-const counties = ['Turkana','Marsabit','Mandera','Wajir','West Pokot','Samburu','Isiolo','Meru','Tharaka-Nithi','Embu','Kitui','Machakos','Makueni','Garissa','Tana River','Lamu','Kilifi','Mombasa','Kwale','Taita-Taveta','Kajiado','Nairobi','Kiambu','Murang’a','Nyeri','Kirinyaga','Nyandarua','Laikipia','Nakuru','Baringo','Elgeyo-Marakwet','Uasin Gishu','Trans Nzoia','Nandi','Bungoma','Kakamega','Vihiga','Busia','Siaya','Kisumu','Homa Bay','Migori','Kisii','Nyamira','Kericho','Bomet','Narok'];
+// Single source of truth shared with the frontend (app.js).
+const counties = JSON.parse(await readFile(resolve(root, "data/counties.json"), "utf8")).counties.map(c => c.name);
 
 function json(res, code, value) { res.writeHead(code, {'content-type':'application/json; charset=utf-8','cache-control':'no-store'}); res.end(JSON.stringify(value)); }
 async function body(req) { let s=''; for await (const chunk of req) { s+=chunk; if(s.length>20000) throw new Error('Request too large'); } return JSON.parse(s || '{}'); }
