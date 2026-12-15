@@ -47,6 +47,17 @@ const geo={'Turkana':[3.12,35.58],'Marsabit':[2.34,37.99],'Mandera':[3.94,41.86]
 .workflow-label{font:8px 'DM Mono';letter-spacing:.35px;text-transform:uppercase;color:#859188}
 .workflow-value{color:#31483a}
 .workflow-note{font-size:8px;color:#88958b}
+.advisor-card{display:grid;gap:9px;margin-top:10px;padding:11px;background:#fff;border:1px solid #dfe8dc;border-radius:10px}
+.advisor-card-title{font:8px 'DM Mono';letter-spacing:.55px;text-transform:uppercase;color:#6f8374}
+.advisor-action{padding:8px;background:#f4f7f0;border:1px solid #e9eee5;border-radius:8px}
+.advisor-action strong{display:block;font-size:10px;color:#2e4f39}
+.advisor-action span{display:block;margin-top:3px;font-size:9px;line-height:1.5;color:#52675a}
+.advisor-followup,.advisor-safety{font-size:9px;line-height:1.5;color:#718176}
+.advisor-safety{color:#8b6848}
+.advisor-tools{display:flex;align-items:center;gap:7px}
+.advisor-tools button{border:1px solid #e2e8de;background:#fff;border-radius:7px;padding:6px 8px;color:#395c43;font:9px 'DM Sans';cursor:pointer}
+.advisor-language{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-bottom:8px;color:#718176;font:9px 'DM Sans'}
+.advisor-language select{padding:6px 8px;font-size:9px}
 @media(prefers-reduced-motion:reduce){.leaflet-zoom-animated{transition:none!important}}
 </style>
 <script>
@@ -85,7 +96,8 @@ const fetchBeforeChatContext = window.fetch.bind(window);
 let latestChatWorkflow=null;
 window.fetch=async function(input,init={}){
   const url=typeof input==='string'?input:input instanceof Request?input.url:String(input);
-  if(!url.endsWith('/api/chat')||typeof init.body!=='string')return fetchBeforeChatContext(input,init);
+  const endpoint=url.endsWith('/api/chat')?'chat':url.endsWith('/api/advice')?'advice':null;
+  if(!endpoint||typeof init.body!=='string')return fetchBeforeChatContext(input,init);
   let payload;
   try{
     payload=JSON.parse(init.body);
@@ -93,7 +105,11 @@ window.fetch=async function(input,init={}){
   payload.context={...(payload.context||{}),suggestedAction:document.getElementById('suggestion').textContent};
   const response=await fetchBeforeChatContext(input,{...init,body:JSON.stringify(payload)});
   const responseJson=response.json.bind(response);
-  response.json=async()=>{latestChatWorkflow=await responseJson();return latestChatWorkflow};
+  response.json=async()=>{
+    const data=await responseJson();
+    if(endpoint==='chat')latestChatWorkflow=data;
+    return data;
+  };
   return response;
 };
 function appendWorkflowCard(message,data){
@@ -116,9 +132,73 @@ function appendWorkflowCard(message,data){
   }
   message.append(card);
 }
+function adviceIntent(message){
+  return /\b(advice|advise|recommend|what should|what can i do|what do i do|next step|how should i|should i plant|field guidance|action plan)\b/i.test(message);
+}
+function addAdvisorCard(message,data,language){
+  const advice=data.advice;
+  const card=document.createElement('div');card.className='advisor-card';
+  const title=document.createElement('div');title.className='advisor-card-title';title.textContent='Field guidance · '+(data.region?.name||selected);card.append(title);
+  if(data.insight)card.append(workflowRow(data.insight.label||'Map signal',data.insight.value||'No value supplied'));
+  const source=(data.sources||[]).map(item=>[item.name,item.type,item.period].filter(Boolean).join(' · ')).join(' | ');
+  if(source)card.append(workflowRow('Evidence source',source));
+  for(const action of (advice.actions||[])){
+    const step=document.createElement('div');step.className='advisor-action';
+    const heading=document.createElement('strong');heading.textContent=action.title;
+    const detail=document.createElement('span');detail.textContent=action.detail+' · '+action.kind;
+    step.append(heading,detail);card.append(step);
+  }
+  if(advice.follow_up){const follow=document.createElement('div');follow.className='advisor-followup';follow.textContent='To make this more specific: '+advice.follow_up;card.append(follow)}
+  if(data.languageFallback){const fallback=document.createElement('div');fallback.className='workflow-note';fallback.textContent='The mock workflow has no verified translation for this language; this response is in English.';card.append(fallback)}
+  if(advice.safety_notice){const safety=document.createElement('div');safety.className='advisor-safety';safety.textContent=advice.safety_notice;card.append(safety)}
+  const tools=document.createElement('div');tools.className='advisor-tools';
+  const focus=document.createElement('button');focus.type='button';focus.textContent='Focus map';focus.onclick=()=>focusCountyFromChat(data.region?.name||selected);tools.append(focus);
+  if(advice.voice_script){const listen=document.createElement('button');listen.type='button';listen.textContent='▶ Listen';listen.onclick=()=>{
+    if(!('speechSynthesis' in window))return toast('Speech is not available in this browser');
+    const utterance=new SpeechSynthesisUtterance(advice.voice_script);utterance.lang=data.languageFallback?'en-KE':({en:'en-KE',sw:'sw-KE',ki_kam:'sw-KE',so:'so-SO'}[language]||'en-KE');speechSynthesis.cancel();speechSynthesis.speak(utterance);
+  };tools.append(listen)}
+  card.append(tools);message.append(card);
+}
+async function runAdvisorWorkflow(question){
+  if(chatSending)return;
+  chatSending=true;
+  const messages=document.getElementById('messages');
+  const user=document.createElement('div');user.className='msg user';user.textContent=question;
+  const pending=document.createElement('div');pending.className='msg bot';pending.textContent='Checking the selected signal and what is missing…';
+  messages.append(user,pending);
+  const send=document.getElementById('send');send.disabled=true;messages.scrollTop=messages.scrollHeight;
+  const displayedRain=document.getElementById('focus-rain').textContent;
+  const parsedRain=Number(displayedRain.replace('%','').replace('−','-'));
+  const context={county:selected,layer:activeLayer,rainfallAnomaly:Number.isFinite(parsedRain)?parsedRain:null,
+    riskCategory:document.getElementById('focus-badge').textContent.toLowerCase(),
+    heatRisk:document.getElementById('heat').textContent.toLowerCase(),
+    confidence:Number.parseInt(document.getElementById('confidence').textContent,10)};
+  const language=/\b(kiswahili|swahili|kwa kiswahili)\b/i.test(question)?'sw':document.getElementById('advisor-language').value;
+  try{
+    const response=await fetch('/api/advice',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({county:selected,context,question,focus:question,language,history:chatHistory.slice(-8)})});
+    const data=await response.json();if(!response.ok)throw Error(data.error||'Advice request failed');
+    if(!data.advice)throw Error('The advisor did not return a usable response.');
+    pending.replaceChildren();
+    const tag=document.createElement('span');tag.className='tag';tag.textContent='MKULIMA GEMMA · '+(data.mode==='claude'?'CLAUDE':data.mode==='ai'?'AI':'MOCK')+' ADVISOR';pending.append(tag);
+    const summary=document.createElement('span');summary.textContent=data.advice.summary;pending.append(summary);
+    addAdvisorCard(pending,data,language);
+    chatHistory.push({role:'user',content:question},{role:'assistant',content:data.advice.summary});chatHistory=chatHistory.slice(-8);
+  }catch(error){pending.textContent=error.message||'Could not reach the advisor. Check the connection and try again.'}
+  finally{chatSending=false;send.disabled=false;messages.scrollTop=messages.scrollHeight}
+}
+const languageControl=document.createElement('label');languageControl.className='advisor-language';languageControl.htmlFor='advisor-language';
+languageControl.append(document.createTextNode('Advice language'));
+const languageSelect=document.createElement('select');languageSelect.id='advisor-language';languageSelect.className='select';
+for(const [code,name] of [['en','English'],['sw','Kiswahili'],['ki_kam','Kikuyu/Kamba'],['so','Somali']]){
+  const option=document.createElement('option');option.value=code;option.textContent=name;languageSelect.append(option);
+}
+languageControl.append(languageSelect);document.querySelector('.inputwrap')?.prepend(languageControl);
+const guidanceButton=document.createElement('button');guidanceButton.type='button';guidanceButton.textContent='Plan a safe next step';guidanceButton.onclick=()=>answer(`What should I check next for ${selected}?`);
+document.querySelector('.quick')?.append(guidanceButton);
 answer=async function(q){
   const county=countyMentioned(q);
   if(county)focusCountyFromChat(county);
+  if(adviceIntent(q)){await runAdvisorWorkflow(q);return}
   await answerWithSelectedRegion(q);
   const botMessages=document.querySelectorAll('#messages .msg.bot');
   const lastMessage=botMessages[botMessages.length-1];

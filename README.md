@@ -16,27 +16,27 @@ Open [http://localhost:8000](http://localhost:8000). Set `PORT` to use another p
 
 ### Enable the AI chat workflow
 
-Without credentials, chat uses a local mock workflow and labels replies accordingly. To connect an OpenAI-compatible chat completion API, set `AI_PROVIDER=openai-compatible`; for Claude, set `AI_PROVIDER=anthropic`. In either case, copy `.env.example` to `.env` and configure `AI_API_KEY` and `AI_MODEL`. Claude defaults to `claude-sonnet-4-6` and Anthropic's Messages API; OpenAI-compatible defaults to `gpt-4o-mini` and Chat Completions. `AI_BASE_URL` can override the provider endpoint. Keep `.env` private; it is ignored by Git. If the provider is unavailable, the server falls back to mock replies.
+Without credentials, chat uses a local mock workflow and labels replies accordingly. To connect an OpenAI-compatible chat completion API, set `AI_PROVIDER=openai-compatible`; for Claude, set `AI_PROVIDER=anthropic`. In either case, copy `.env.example` to `.env` and configure `AI_API_KEY` and `AI_MODEL`. Claude defaults to `claude-sonnet-4-6` and Anthropic's Messages API; OpenAI-compatible defaults to `gpt-4o-mini` and Chat Completions. `AI_BASE_URL` can override the provider endpoint. Set `AI_PROVIDER=mock` to exercise the complete UI and API workflow without sending requests to a provider. Keep `.env` private; it is ignored by Git. If the provider is unavailable, the server falls back to mock replies.
 
-The backend passes the selected county, active map layer, displayed demo indicators, provenance status, and recent conversation turns. Replies should separate the displayed signal from what it may imply and what to verify next. The assistant is instructed that map indicators are synthetic, must not claim KADIC access, and must not present answers as verified agronomic advice. Mock responses use the same selected context, and provider failures are labeled when they fall back to mock mode. This is a prototype workflow, not a validated advisory service.
+The chat uses a region-aware workflow: a prompt naming one county selects and animates that county on the map; the assistant receives only the selected county, active layer, displayed indicators, provenance status, and recent conversation turns. Responses show the signal, its source status, and a next verification step. Multi-county comparisons are declined because the prototype has no verified comparison dataset. The assistant must not claim KADIC access or present answers as verified agronomic advice. This is a prototype workflow, not a validated advisory service.
 
 ### Mkulima Gemma advisory endpoint
 
-`POST /api/advice` returns structured, farmer-ready advice (urgency, water budget, action steps costed in KES, a short voice script for text-to-speech, market timing tip, and safety notice). The system prompt lives in [prompts/mkulima-gemma.md](prompts/mkulima-gemma.md) and requires strict JSON output.
+The chat's **Plan a safe next step** action calls `POST /api/advice` and renders its structured response in the conversation. Mkulima Gemma follows a verification-first workflow, using the selected map signal and its provenance. It returns a concise summary, up to two low-risk verification or monitoring steps, an optional follow-up, a short voice script, and a safety notice. The prompt lives in [prompts/mkulima-gemma.md](prompts/mkulima-gemma.md) and requires strict JSON output.
 
 ```sh
 curl -s localhost:8000/api/advice -H 'content-type: application/json' \
-  -d '{"county":"Garissa","language":"sw","rainfall_mm":5,"max_temp_c":38,"soil_moisture":"dry","focus":"goats and sorghum"}'
+  -d '{"county":"Baringo","language":"en","question":"What should I check before planting?","context":{"county":"Baringo","layer":"rain","rainfallAnomaly":-18,"riskCategory":"seasonal watch","heatRisk":"moderate","confidence":72}}'
 ```
 
-Fields: `county` (required), `language` (`en`, `sw`, `ki_kam`, `so`), `rainfall_mm`, `max_temp_c`, `soil_moisture`, `focus`. The server validates the model's JSON and falls back to a clearly labelled mock response (`mode: "mock"`) if no API key is set or the output is malformed. Weather values are whatever the caller supplies; the prompt forbids inventing numbers or prices.
+The endpoint accepts the selected county and the same `context` object as `/api/chat`; `question`, `focus`, `history`, and `language` are optional. It does not accept or infer a seven-day forecast, soil measurement, water budget, market price, or farm-specific condition. The server validates the model's JSON and falls back to a clearly labelled mock response (`mode: "mock"`) if the provider is disabled, unavailable, or returns malformed output. No market or cost claims are generated from this prototype context.
 
 ## What is in the demo
 
 - Interactive OpenStreetMap view centered on Kenya, with prebuilt county polygon boundaries, hover lift, and a persistent selected-region state. Clicking a region zooms to it and updates the county panel and ward chart scope. Risk-tier fills use synthetic demo categories; approximate markers remain only as a fallback if the boundary service is unavailable.
 - Sample rainfall, heat-stress, and soil-moisture display layers.
 - County summary panel with a sample risk signal and suggested action.
-- Chat UI connected to the local `/api/chat` workflow, with example questions.
+- Chat UI connected to the local `/api/chat` workflow, with example questions, chat-driven county focus, evidence cards, and Mkulima Gemma's verification-first field-advice workflow.
 - Optional KML file upload to display additional KML features on the map.
 - Interactive Baringo ward-share ranking transcribed from the supplied screenshot; selecting a bar focuses the map. Other counties show a no-data state until sourced ward metrics are available. The metric definition is unverified.
 
