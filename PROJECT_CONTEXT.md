@@ -37,11 +37,14 @@ Never invent live KADIC data, claim dashboard access, or imply that KIAMIS recor
 The repository currently contains a static frontend and a small Node.js server:
 
 - Leaflet map with OpenStreetMap basemap centered on Kenya.
-- County polygons come from the DebunkTech Kenya map TopoJSON (MIT), pinned to commit `ec410d6` and vendored in `data/boundaries/`; approximate county markers remain as fallback. This boundary source is not KADIC data.
+- County polygons come from the DebunkTech Kenya map TopoJSON (MIT), pinned to commit `ec410d6` and vendored in `data/boundaries/`. This boundary source is not KADIC data.
 - Public seven-day daily precipitation, maximum temperature and precipitation probability from Open-Meteo. The server sends one multi-location request for 47 approximate points derived from county boundary extents and caches it for 15 minutes.
 - County fills visualize relative raw forecast values, not categorical risk. Selected-county cards display values, dates, source and spatial-resolution caveat.
+- Expandable value-chain drilldowns cover crops/horticulture, livestock/pastoralism, fisheries/aquaculture, beekeeping, forestry/agroforestry, irrigation/water, post-harvest/logistics, food processing, and markets/inputs. Each separates a potential exposure pathway from measured evidence, lists missing sector data, and links to chat.
+- The landing page is `/`; the current map/chat dashboard is `/dashboard.html`; `/sources.html` documents connected, unintegrated, and unavailable data.
 - County summary cards and a region-aware chat connected to `/api/chat`. With `AI_API_KEY`, the server supports OpenAI-compatible Chat Completions (`AI_PROVIDER=openai-compatible`) or Anthropic Claude Messages (`AI_PROVIDER=anthropic`); without credentials, local replies summarize only the fetched forecast.
 - Chat follows a county named by the user, passes only the selected county's forecast, and identifies Open-Meteo as its source. It must not claim KADIC/KIAMIS access or present output as verified agronomic guidance.
+- Chat guardrails live in `prompts/shamba-signal.md`: no individual profiling or targeting, no consequential agricultural/financial/eligibility decisions from this forecast, and only low-risk verification prompts.
 - No soil, official KMD observations or warnings, historical county rainfall, farm-level records, markets, or crop/livestock data are integrated.
 
 Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` to `.env` to configure an AI provider; `.env` is gitignored. External network access is required for Open-Meteo, OSM tiles, Leaflet libraries loaded through CDNs, and any configured hosted model API. County polygons use subtle hover emphasis and persistent selected styling; clicking a county zooms to that geography and updates the county panel and chat context. See `DASHBOARD_UX_NOTES.md` for research references and applied patterns. The prototype is for demonstration, not operational agricultural advice.

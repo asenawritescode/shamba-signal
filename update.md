@@ -2,13 +2,13 @@
 
 ## Follow-up: public forecast integration
 
-The active chat branch has now incorporated the five commits on `origin/main`, including synthetic-data removal, vendored county boundaries, and the frontend split. The county KML upload is removed. The map requests seven-day precipitation, maximum temperature, and precipitation-probability forecasts from Open-Meteo for 47 approximate points derived from county boundary extents. The server caches that multi-location response for 15 minutes. County colors show relative raw forecast values, not risk tiers. The AI chat receives the selected county's retrieved forecast and displays its source, period, point-scale caveat, and unavailable data categories. No KADIC/KIAMIS values are used.
+The active chat branch has now incorporated the five commits on `origin/main`, including synthetic-data removal, vendored county boundaries, and the frontend split. The county KML upload is removed. The map requests seven-day precipitation, maximum temperature, and precipitation-probability forecasts from Open-Meteo for 47 approximate points derived from county boundary extents. The server caches that multi-location response for 15 minutes. County colors show relative raw forecast values, not risk tiers. The AI chat receives the selected county's retrieved forecast and displays its source, period, point-scale caveat, and unavailable data categories. Expandable drilldowns cover nine food and land value-chain sectors, each with a potential climate pathway, current sourced evidence, sector data gaps, and a chat action. The map and typography were enlarged, with the chat kept in the desktop right rail at standard desktop widths. No KADIC/KIAMIS values are used.
 
 Verified locally on 15 December 2026: Open-Meteo returned seven forecast days for 47 locations; the chat route returned a source-labelled selected-county forecast summary. The official KMD CAP RSS feed was reachable, but its most recently listed alert was dated 24 October 2026, so old advisories are excluded from the live display. See README.md for source links and missing-data details.
 
 ---
 
-This branch is turning Shamba Signal into a ward-level planting advisor that uses real public climate and soil data. The work runs in reviewed phases. This note covers **Phase 0 (endpoint checks), Phase 1 (frontend split), the merge of the latest `main`, and the removal of all synthetic data**. Nothing has been pushed; all commits are local on `feature/ward-advisor`.
+The following Phase 0–1 notes are historical: they record the earlier `feature/ward-advisor` checkout before the current chat branch integrated it. At that time, the changes were local and unpushed.
 
 ## Commits
 

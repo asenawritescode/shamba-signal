@@ -2,7 +2,7 @@
 
 **Shamba Signal** is a one-day hackathon prototype for exploring climate signals relevant to Kenyan food systems. It combines interactive county boundaries, a public weather forecast, and a region-aware AI chat that states its sources and limitations.
 
-> **Data notice:** The app uses a public Open-Meteo model forecast for approximate representative points derived from county boundary extents. These are not county averages, observations, or farm measurements. No KADIC/KIAMIS data is connected; the dashboard is authorization-restricted. No synthetic climate indicators are shown.
+> **Data notice:** The app uses a public Open-Meteo model forecast for approximate county bounding-box centre points. These are not county averages, observations, or farm measurements. No KADIC/KIAMIS data is connected; the dashboard is authorization-restricted. No synthetic climate indicators are shown.
 
 ## Run locally
 
@@ -12,7 +12,7 @@ Requires Node.js 18 or newer; no package installation is needed.
 npm start
 ```
 
-Open [http://localhost:8000](http://localhost:8000). Set `PORT` to choose another port. The basemap and Leaflet assets require internet access.
+Open [http://localhost:8000](http://localhost:8000) for the landing page, [/dashboard.html](http://localhost:8000/dashboard.html) for the county map and chat, and [/sources.html](http://localhost:8000/sources.html) for source provenance and data gaps. Set `PORT` to choose another port. The basemap, forecast feed and Leaflet assets require internet access.
 
 ### Enable the AI chat workflow
 
@@ -21,9 +21,12 @@ Without credentials, chat uses a local reply based on the forecast data and iden
 ## What the demo does
 
 - Shows interactive OpenStreetMap tiles and bundled county polygons; selecting a county updates the map, forecast summary, and chat context.
-- Fetches a seven-day precipitation and maximum-temperature forecast from Open-Meteo for all 47 approximate representative points in one request. Values come from the public API and are cached on the server for 15 minutes.
+- Fetches a seven-day precipitation and maximum-temperature forecast from Open-Meteo for all 47 approximate county bounding-box centre points in one request. Values come from the public API and are cached on the server for 15 minutes.
 - Colors counties by the selected raw forecast measure, scaled across the returned locations. The colors are relative and are not risk categories.
 - Adds a chat workflow card showing the selected county, forecast values and dates, data source, and a verification-first next step. Mentioning one county in chat moves the map to it.
+- Adds expandable drilldowns for crops/horticulture, livestock/pastoralism, fisheries/aquaculture, beekeeping, forestry/agroforestry, irrigation/water, post-harvest/logistics, food processing, and markets/inputs. Each explains a possible climate exposure pathway, shows the selected forecast, lists sector data gaps, and offers a button to ask the county-aware chat. These are monitoring prompts, not measured impacts.
+- Provides a landing page and a dedicated data-source page that separates connected feeds, found-but-not-integrated sources, and unavailable data.
+- Keeps the assistant limited to weather context and verification prompts. It must not turn the forecast into planting, livestock treatment, market, eligibility, credit, insurance, enforcement or individual allocation decisions.
 
 ## Data sources and gaps
 
@@ -31,13 +34,13 @@ Without credentials, chat uses a local reply based on the forecast data and iden
 - **County boundaries:** [DebunkTech/kenya-map](https://github.com/DebunkTech/kenya-map), pinned at commit `ec410d6`, MIT licence, vendored in `data/boundaries/` (provenance in `counties.source.json`). This is a third-party map dataset, not an official KNBS/IEBC release.
 - **Basemap:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 - **KADIC/KIAMIS:** No direct access or data is used. The dashboard is authorization-restricted.
-- **Not connected:** Official KMD gridded/station observations, county or ward rainfall history, soil moisture, crop/livestock registries, farm-level location, markets, and input distribution data. KMD's public [Climate Data Management](https://meteo.go.ke/Services/climate-data-management/) page describes Maprooms with county/ward climate products, while its State of the Climate report says climate data requests go through eCitizen. We have not found a documented anonymous API for integrating Maproom values into this app.
+- **Not connected:** Official KMD gridded/station observations, county or ward rainfall history, modelled soil-moisture variables, crop/livestock registries, farm-level location, markets, and input distribution data. Open-Meteo exposes modelled soil-moisture fields, but they are not integrated or validated for local advisory use. KMD's public [Climate Data Management](https://meteo.go.ke/Services/climate-data-management/) page describes Maprooms with county/ward climate products, while the [State of the Climate report](https://meteo.go.ke/documents/3009/State_of_the_Climate_Report_2025.pdf) says climate-data requests go through eCitizen. We have not found a documented anonymous API for integrating Maproom values into this app.
 - **KMD warnings:** The official [CAP RSS feed](https://meteo.go.ke/api/cap/rss.xml) is reachable, but its newest published items when checked on 15 Dec 2026 were dated 24 Oct 2026. We did not present those expired advisories as current warnings.
 
 Open-Meteo's free API has non-commercial use limits and requires attribution. Review [its pricing and usage terms](https://open-meteo.com/en/pricing) before public or commercial deployment. This demo currently requests a single multi-location forecast, cached for 15 minutes.
 
 ## Limitations
 
-A representative point is derived from a county polygon's bounding box and may not describe all locations inside that county. Forecasts are not observed rainfall or climate trends. The AI can explain only the selected county's returned forecast; it cannot provide verified planting advice, soil conditions, market intelligence, or farmer-specific recommendations. Confirm weather and agricultural decisions with Kenya Meteorological Department and local extension services.
+The approximate centre of a county's bounding box may fall outside the county polygon and cannot describe all locations inside that county. Forecasts are not observed rainfall or climate trends. The AI can explain only the selected county's returned forecast; it cannot provide verified planting advice, soil conditions, market intelligence, or farmer-specific recommendations. Confirm weather and agricultural decisions with Kenya Meteorological Department and local extension services.
 
 See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for shared Fixathon context and provenance rules, [CONTRIBUTING.md](CONTRIBUTING.md) for feature branches and pull requests, and [DASHBOARD_UX_NOTES.md](DASHBOARD_UX_NOTES.md) for applied dashboard interaction patterns.

@@ -15,11 +15,11 @@ Research checked 15 December 2026. These references informed the prototype's int
 
 ## Applied to Shamba Signal
 
-- County boundaries now have a restrained lift effect on hover and a persistent selected outline/fill after click. The latest visual pass uses a calmer field-desk palette, stronger type hierarchy, a larger map, a compact KPI strip, and a wider insight rail to avoid the crowded/cropped layout seen in the supplied screenshot. On medium and small screens, chat opens as a right-side drawer rather than stealing map width. Once polygons load, the overlapping approximate point markers are removed; they appear only if the boundary service fails. Polygons use one neutral colour until real data is connected; the synthetic risk-tier colours were removed. Clicking a county zooms the map to that region and updates the county panel.
+- County boundaries have a restrained hover lift and persistent selected outline/fill. The field desk now uses a larger map and type, a compact KPI strip, a wider insight rail, and a right-side chat on desktop; chat becomes a drawer on narrower screens. Counties are colored from the selected raw Open-Meteo forecast value. The fill scale is relative and does not encode risk. Clicking a county updates the forecast panel, sector drilldowns, and chat context.
 - The Baringo ward-share chart was removed on the feature/ward-advisor branch: its values were transcribed from a screenshot and the meaning of “share” is unknown, so they could not carry a provenance label.
 - The map and chat use shared selection state. If more data sources are connected, add a visible reporting period, metric definition, source, and “as of” freshness field before treating them as decision reports.
 - Hover motion is subtle and removed when the operating system requests reduced motion.
 
 ## Limits
 
-The article, references, and Tremor components are not substitutes for testing with farmers or county staff. This prototype is not a real-time system: no climate data is connected yet (and no synthetic values are shown in its place), KADIC/KIAMIS is not connected, and the county boundary file is a third-party dataset (vendored and pinned, not an official release).
+The article, references, and Tremor components are not substitutes for testing with farmers or county staff. The prototype displays a seven-day third-party model forecast, not official observations or validated farm advice. KADIC/KIAMIS is not connected, and the county boundary file is a third-party dataset (vendored and pinned, not an official release). Sector pathways are monitoring prompts; sector-specific production, resource, and market data needed to estimate actual impacts are unavailable.

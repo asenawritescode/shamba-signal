@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Data provenance, connected feeds and missing inputs for Shamba Signal.">
+  <title>Data sources — Shamba Signal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="sources-page">
+  <div class="sources-shell">
+    <header class="site-header">
+      <a class="brand" href="/" aria-label="Shamba Signal home">
+        <span class="logo" aria-hidden="true">S</span>
+        <span>shamba<span class="brand-accent">signal</span><small>CLIMATE CONTEXT FOR FOOD SYSTEMS</small></span>
+      </a>
+      <nav class="primary-nav" aria-label="Main navigation">
+        <a href="/">Home</a>
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/sources.html" aria-current="page">Data sources</a>
+      </nav>
+      <a class="button button-primary" href="/dashboard.html">Open dashboard <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="sources-main">
+      <div class="eyebrow">PROVENANCE · COVERAGE · LIMITATIONS</div>
+      <h1>Know what is behind each signal.</h1>
+      <p class="sources-intro">The dashboard labels connected public feeds separately from data we found but have not integrated, and information we cannot access. It contains no synthetic climate values and no live KADIC/KIAMIS data.</p>
+
+      <section class="source-section" aria-labelledby="connected-title">
+        <div class="section-title-row"><h2 id="connected-title">Connected to the dashboard</h2><span class="status-pill status-connected">LIVE PUBLIC FEED</span></div>
+        <article class="source-card">
+          <div class="source-card-top"><div><h3>Open-Meteo Forecast API</h3><p>Daily precipitation sum, maximum temperature and precipitation probability for seven forecast days.</p></div><span class="status-pill status-connected">CONNECTED</span></div>
+          <dl class="source-facts">
+            <div><dt>Geography</dt><dd>47 approximate county bounding-box centres derived from the bundled county polygons. A centre may fall outside its county.</dd></div>
+            <div><dt>Meaning</dt><dd>Numerical weather model forecast. Not station observations, a county average, climate history, or a farm measurement.</dd></div>
+            <div><dt>Refresh</dt><dd>Retrieved as one multi-location request and cached by the local server for 15 minutes.</dd></div>
+            <div><dt>Attribution</dt><dd>Weather data by Open-Meteo.com, CC BY 4.0. Free API is non-commercial and rate-limited; check current terms before deployment.</dd></div>
+          </dl>
+          <a class="source-link" href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open API documentation ↗</a>
+          <a class="source-link" href="https://open-meteo.com/en/pricing" target="_blank" rel="noopener noreferrer">Review usage and licensing ↗</a>
+        </article>
+        <article class="source-card">
+          <div class="source-card-top"><div><h3>Kenya county boundaries</h3><p>DebunkTech/kenya-map TopoJSON, pinned and bundled in this repository.</p></div><span class="status-pill status-connected">CONNECTED</span></div>
+          <dl class="source-facts">
+            <div><dt>Coverage</dt><dd>47 county polygons, MIT licence, upstream commit ec410d6.</dd></div>
+            <div><dt>Limit</dt><dd>Third-party boundary file; not an official KNBS or IEBC release and not independently verified.</dd></div>
+          </dl>
+          <a class="source-link" href="https://github.com/DebunkTech/kenya-map" target="_blank" rel="noopener noreferrer">Boundary dataset and provenance ↗</a>
+        </article>
+        <article class="source-card">
+          <div class="source-card-top"><div><h3>OpenStreetMap basemap</h3><p>Map tiles provide geographic context only; they are not agricultural or climate measurements.</p></div><span class="status-pill status-connected">CONNECTED</span></div>
+          <a class="source-link" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap attribution ↗</a>
+        </article>
+      </section>
+
+      <section class="source-section" aria-labelledby="found-title">
+        <div class="section-title-row"><h2 id="found-title">Available, not integrated</h2><span class="status-pill status-pending">NEEDS ACCESS OR VALIDATION</span></div>
+        <article class="source-card">
+          <div class="source-card-top"><div><h3>Kenya Meteorological Department (KMD)</h3><p>KMD describes county and ward climate products through its ENACTS Maprooms, plus forecasts, agrometeorological bulletins and warning products.</p></div><span class="status-pill status-pending">NOT INTEGRATED</span></div>
+          <p class="source-detail">We have not found a documented anonymous API for loading Maproom values into this prototype. KMD says requests for climate data and information can be made through eCitizen. Its official CAP RSS endpoint was reachable when checked on 15 Dec 2026, but the newest listed alert was dated 24 Oct 2026, so stale items are not shown as current warnings.</p>
+          <a class="source-link" href="https://meteo.go.ke/Services/climate-data-management/" target="_blank" rel="noopener noreferrer">KMD climate data services ↗</a>
+          <a class="source-link" href="https://meteo.go.ke/documents/3009/State_of_the_Climate_Report_2025.pdf" target="_blank" rel="noopener noreferrer">KMD State of the Climate report ↗</a>
+          <a class="source-link" href="https://meteo.go.ke/api/cap/rss.xml" target="_blank" rel="noopener noreferrer">KMD CAP RSS feed ↗</a>
+        </article>
+        <article class="source-card">
+          <div class="source-card-top"><div><h3>Modelled soil moisture</h3><p>Open-Meteo documents hourly soil-moisture model variables at several depth bands.</p></div><span class="status-pill status-pending">NOT INTEGRATED</span></div>
+          <p class="source-detail">These modelled values have not been added or validated for local agronomic use. They would still be regional model estimates, not a field soil test or KADIC soil record.</p>
+          <a class="source-link" href="https://open-meteo.com/en/docs" target="_blank" rel="noopener noreferrer">Open-Meteo variable documentation ↗</a>
+        </article>
+      </section>
+
+      <section class="source-section" id="not-connected" aria-labelledby="missing-title">
+        <div class="section-title-row"><h2 id="missing-title">Unavailable in this prototype</h2><span class="status-pill status-unavailable">NO DATA CONNECTED</span></div>
+        <div class="missing-grid">
+          <article class="missing-card"><h3>KADIC / KIAMIS</h3><p>The dashboard is authorization-restricted. We have no direct access, credentials, or live data from it; no KADIC fields or farmer counts are used.</p></article>
+          <article class="missing-card"><h3>Farm and farmer records</h3><p>No farmer identities, field boundaries, crop stages, livestock registry, input distribution, ANITRAC traceability, or farm-level advisories.</p></article>
+          <article class="missing-card"><h3>Observed and historical climate</h3><p>No verified KMD station series, county/ward rainfall history, seasonal anomaly, drought record, or local warning status is connected.</p></article>
+          <article class="missing-card"><h3>Sector measurements</h3><p>No soil tests, pasture state, water-point levels, fisheries catch or water quality, storage, roads, market prices, or input inventories.</p></article>
+        </div>
+      </section>
+
+      <aside class="sources-note"><strong>Use limit</strong><p>Sector drilldowns show possible ways weather may affect monitoring needs. They do not establish an impact, risk class, or recommended farm action. The current forecast must not be used to rank farmers, determine eligibility, allocate or deny assistance, or make credit, insurance, enforcement, land or treatment decisions.</p></aside>
+    </main>
+  </div>
+</body>
+</html>

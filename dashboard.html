@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Shamba Signal — Kenya Climate Desk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="shell">
+    <main class="main">
+      <header class="top">
+        <div class="brand">
+          <div class="logo">⌁</div>
+          <div>shamba<span style="color:#8fa96d">signal</span>
+            <div class="subbrand">CLIMATE INTELLIGENCE FOR FOOD SYSTEMS</div>
+          </div>
+        </div>
+        <nav class="primary-nav" aria-label="Main navigation">
+          <a href="/">Home</a>
+          <a href="/dashboard.html" aria-current="page">Dashboard</a>
+          <a href="/sources.html">Data sources</a>
+        </nav>
+        <div class="top-actions">
+          <div class="date" id="dashboard-date">KENYA</div>
+          <button class="chat-toggle" id="open-chat" type="button">Ask Shamba <span>↗</span>
+          </button>
+        </div>
+      </header>
+      <section class="headline">
+        <div>
+          <div class="eyebrow">National overview · Seasonal outlook</div>
+          <h1>Know what the season is bringing.</h1>
+          <p>Explore county conditions and find the next best action.</p>
+        </div>
+        <div class="live" id="data-status">● &nbsp;CLIMATE DATA NOT CONNECTED YET</div>
+      </section>
+      <section class="stats">
+        <div class="stat">
+          <label>Counties on map</label>
+          <strong>47</strong>
+          <small>Boundaries · DebunkTech/kenya-map (MIT)</small>
+        </div>
+        <div class="stat stat-empty">
+          <label>Selected · 7-day rainfall</label>
+          <strong id="stat-rain">—</strong>
+          <small id="stat-rain-note">Select a county</small>
+        </div>
+        <div class="stat stat-empty">
+          <label>Selected · max temperature</label>
+          <strong id="stat-temp">—</strong>
+          <small id="stat-temp-note">Select a county</small>
+        </div>
+        <div class="stat stat-empty">
+          <label>Forecast coverage</label>
+          <strong id="stat-coverage">—</strong>
+          <small id="stat-updated">Loading public forecast…</small>
+        </div>
+      </section>
+      <section class="content">
+        <div class="card mapcard">
+          <div class="cardhead">
+            <div>
+              <h2>Kenya county climate map</h2>
+              <p>OpenStreetMap basemap · select a county</p>
+              <a class="sector-jump" href="#value-chain-title">Explore value chains ↓</a>
+            </div>
+            <select class="select" id="layer" title="Select a live forecast layer">
+              <option value="rain">Rainfall outlook</option>
+              <option value="heat">7-day max temperature</option>
+            </select>
+          </div>
+          <div class="maparea" id="map"></div>
+          <div class="legend">
+            <span id="map-legend">County boundaries · loading public forecast data…</span>
+          </div>
+        </div>
+        <div class="sidecards">
+          <div class="card mini">
+            <h3>Selected county</h3>
+            <div class="focus">
+              <div class="row">
+              <strong id="focus-name">No county selected</strong>
+                <span class="badge" id="focus-badge">SELECT A COUNTY</span>
+              </div>
+            </div>
+            <div class="action">
+              <b>Public weather forecast</b>
+              <span id="focus-note">Select a county. Forecasts are model data for an approximate bounding-box centre, not county averages or farm measurements.</span>
+            </div>
+            <div class="action">
+              <b>Not connected</b>
+              <span>Soil data, historical observations, official warnings, farm records, markets and KADIC/KIAMIS data.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="value-chain-section" aria-labelledby="value-chain-title">
+        <div class="value-chain-heading">
+          <div>
+            <div class="eyebrow">Sector drilldown · selected county</div>
+            <h2 id="value-chain-title">Where the forecast may matter</h2>
+            <p>Explore climate pathways across Kenya’s food and land value chains. These are monitoring prompts, not confirmed impacts.</p>
+          </div>
+          <span id="sector-evidence-status" class="sector-status">Select a county</span>
+        </div>
+        <div class="value-chain-grid" id="value-chain-grid"></div>
+      </section>
+    </main>
+    <aside class="chat" id="chat-panel">
+      <div class="chathead">
+        <div>
+          <h2>Ask Shamba</h2>
+          <p>Your climate and farm decision assistant</p>
+        </div>
+        <div class="chat-tools">
+          <span class="online">● READY</span>
+          <button class="chat-close" id="close-chat" type="button" aria-label="Close chat">×</button>
+        </div>
+      </div>
+      <div class="messages" id="messages">
+        <div class="day">TODAY</div>
+        <div class="msg bot">
+          <span class="tag">SHAMBA · COUNTY ADVISOR</span>Habari! Select a county to load its public seven-day weather forecast, then ask about the conditions and what to verify locally.</div>
+        <div class="quick">
+          <button data-action="selected">What data is available?</button>
+          <button data-q="Can I compare counties?">Compare county data</button>
+          <button data-q="What local information should I check before acting?">What should I verify?</button>
+        </div>
+      </div>
+      <div class="inputwrap">
+        <div class="inputbox">
+          <textarea id="prompt" rows="1" placeholder="Ask about a county or climate risk…"></textarea>
+          <button class="send" id="send" aria-label="Send">↑</button>
+        </div>
+        <div class="disclaimer">Guidance, not a guarantee. Confirm with your local extension officer.</div>
+      </div>
+    </aside>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
