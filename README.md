@@ -22,7 +22,7 @@ The backend passes a short safety and data-context instruction with the selected
 
 ## What is in the demo
 
-- Interactive OpenStreetMap view centered on Kenya, with prebuilt county polygon boundaries and clickable county selection. Approximate markers remain as a fallback if the boundary service is unavailable.
+- Interactive OpenStreetMap view centered on Kenya, with prebuilt county polygon boundaries, hover lift, and a persistent selected-region state. Clicking a region zooms to it and updates the county panel and ward chart scope. Approximate markers remain as a fallback if the boundary service is unavailable.
 - Sample rainfall, heat-stress, and soil-moisture display layers.
 - County summary panel with a sample risk signal and suggested action.
 - Chat UI connected to the local `/api/chat` workflow, with example questions.
@@ -33,7 +33,7 @@ The county polygon layer is fetched from the [DebunkTech Kenya map dataset](http
 
 ## Project context
 
-See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the shared Fixathon brief, data provenance rules, assumptions, risks, and suggested next steps for contributors. See [CONTRIBUTING.md](CONTRIBUTING.md) for the feature-branch and pull-request workflow.
+See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the shared Fixathon brief, data provenance rules, assumptions, risks, and suggested next steps for contributors. See [CONTRIBUTING.md](CONTRIBUTING.md) for the feature-branch and pull-request workflow. See [DASHBOARD_UX_NOTES.md](DASHBOARD_UX_NOTES.md) for design references and applied interaction patterns.
 
 ## Data and attribution
 
