@@ -6,7 +6,7 @@ This document carries the shared project brief and data caveats forward for team
 
 Shamba Signal is being explored for the Norrsken Fixathon Food & Climate track. The track focuses on how changing rainfall patterns, rising temperatures, and extreme weather disrupt agriculture and food systems. The goal is a one-day-scoped prototype that turns data into a clear decision for a farmer, county officer, NGO, or agribusiness.
 
-The initial concept is a climate-aware planting decision: present local conditions, explain a risk signal, and suggest a next action. The current UI is a mock and does not yet produce a validated farming recommendation.
+The current one-day prototype displays public weather forecasts at approximate county representative points and helps users inspect those values through map-linked chat. It does not produce validated farming recommendations.
 
 ## Shared KADIC/KIAMIS context
 
@@ -26,7 +26,7 @@ The brief highlights rising global food insecurity, smallholder farmers' exposur
 Every dataset and UI value must be identified as one of:
 
 1. **Public data:** Cite the exact publisher/source, dataset or endpoint, license, retrieval date, period covered, geographic resolution, and any transformations. “Public” does not mean validated for a specific farm decision.
-2. **Synthetic/mock data:** Label plainly in the interface, documentation, and demo narrative. Do not present it as measured, forecast, official, or KADIC data.
+2. **Synthetic/mock data: not used.** The team decided (15 December 2026) to show no synthetic or placeholder values anywhere. Where real data is missing, the interface says so instead of showing a stand-in value.
 3. **Assumed KADIC-style schema:** A proposed field model based on the shared context. Label it as an assumption; do not imply that KADIC actually exposes that field or that the team has permission to access it.
 4. **User-provided authorized data:** Record who supplied it, permitted uses, consent/privacy constraints, and whether it can be shared or committed. Do not commit personal farmer data or credentials.
 
@@ -37,21 +37,21 @@ Never invent live KADIC data, claim dashboard access, or imply that KIAMIS recor
 The repository currently contains a static frontend and a small Node.js server:
 
 - Leaflet map with OpenStreetMap basemap centered on Kenya.
-- Prebuilt county polygons are fetched at runtime from the DebunkTech Kenya map TopoJSON on jsDelivr; approximate county markers remain as fallback if the external boundary asset fails. This boundary source is not KADIC data.
-- Synthetic rainfall, heat, soil-moisture, risk, confidence, and planting-action values.
-- County summary cards and a chat panel connected to the local `/api/chat` endpoint. With `AI_API_KEY`, the server supports OpenAI-compatible Chat Completions (`AI_PROVIDER=openai-compatible`) or Anthropic Claude Messages (`AI_PROVIDER=anthropic`); without credentials it returns clearly labeled canned mock replies.
-- The backend prompt tells the model that climate indicators are synthetic, KADIC is not connected, and advice must not be represented as verified agronomic guidance. Provider errors fall back to mock responses.
-- Chat requests include the selected county, active map layer, displayed sample indicators, and the latest four user/assistant turns. Responses label the synthetic sample context; provider failures are identified when falling back to mock responses.
-- KML upload control for rendering additional user-supplied KML features.
+- County polygons come from the DebunkTech Kenya map TopoJSON (MIT), pinned to commit `ec410d6` and vendored in `data/boundaries/`; approximate county markers remain as fallback. This boundary source is not KADIC data.
+- Public seven-day daily precipitation, maximum temperature and precipitation probability from Open-Meteo. The server sends one multi-location request for 47 approximate points derived from county boundary extents and caches it for 15 minutes.
+- County fills visualize relative raw forecast values, not categorical risk. Selected-county cards display values, dates, source and spatial-resolution caveat.
+- County summary cards and a region-aware chat connected to `/api/chat`. With `AI_API_KEY`, the server supports OpenAI-compatible Chat Completions (`AI_PROVIDER=openai-compatible`) or Anthropic Claude Messages (`AI_PROVIDER=anthropic`); without credentials, local replies summarize only the fetched forecast.
+- Chat follows a county named by the user, passes only the selected county's forecast, and identifies Open-Meteo as its source. It must not claim KADIC/KIAMIS access or present output as verified agronomic guidance.
+- No soil, official KMD observations or warnings, historical county rainfall, farm-level records, markets, or crop/livestock data are integrated.
 
-Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` to `.env` to configure an AI provider; `.env` is gitignored. The Baringo ward ranking is interactive and uses values transcribed from the user-provided screenshot; the meaning of “share” is unknown, and no other county values are supplied. External network access is required for OSM tiles, Leaflet/TopoJSON assets loaded through CDNs, the boundary file, and any configured hosted model API. County polygons use subtle hover emphasis and persistent selected styling; clicking a county zooms to that geography and updates county/chart scope. The chart highlights selected rows and focuses the map on Baringo for its screenshot-derived values. See `DASHBOARD_UX_NOTES.md` for research references and applied patterns. The prototype is for demonstration, not operational agricultural advice.
+Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` to `.env` to configure an AI provider; `.env` is gitignored. External network access is required for Open-Meteo, OSM tiles, Leaflet libraries loaded through CDNs, and any configured hosted model API. County polygons use subtle hover emphasis and persistent selected styling; clicking a county zooms to that geography and updates the county panel and chat context. See `DASHBOARD_UX_NOTES.md` for research references and applied patterns. The prototype is for demonstration, not operational agricultural advice.
 
 ## Assumptions and unresolved questions
 
 - Which county and crop should the demo serve?
 - Who is the primary user: farmer, county officer, NGO, or agribusiness?
 - What specific decision is in scope (for example, plant now/wait, prioritize drought support, or plan input delivery)?
-- Which public weather/climate source is suitable for Kenya at the needed spatial and temporal resolution?
+- Is Open-Meteo's forecast resolution suitable for the selected decision, or should the team request official KMD data?
 - Which open county-boundary dataset and license should be used? Are ward boundaries needed?
 - How should uncertainty, stale data, missing observations, and conflicting advisories be shown?
 - What local validation and language/accessibility needs apply?
@@ -60,7 +60,7 @@ Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` t
 
 - Coarse county averages can mislead at farm scale because rainfall, soil, elevation, irrigation, and microclimates vary locally.
 - Forecast uncertainty and missing or outdated observations can create false confidence.
-- Synthetic examples may be mistaken for real measurements unless labels remain visible.
+- Missing data must stay visibly missing; a stand-in value could be mistaken for a measurement.
 - Farmer-level location, identity, production, and household data can expose people to privacy and misuse risks; use data minimization, authorization, consent, and safeguards.
 - Recommendations can be inaccessible or impractical due to language, connectivity, inputs, labor, cash, or local practices.
 - A technically plausible score is not validated agronomic guidance; involve local agricultural experts and users before making real recommendations.
