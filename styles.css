@@ -220,6 +220,22 @@ body {
   font-family:'DM Sans',sans-serif;
 }
 
+.leaflet-interactive.county-shape {
+  transition:filter .22s ease,fill-opacity .22s ease,stroke-width .22s ease;
+  transform-box:fill-box;
+  transform-origin:center;
+}
+
+.leaflet-interactive.county-shape:hover,.leaflet-interactive.county-shape.is-selected {
+  filter:drop-shadow(0 4px 5px #153b2b55);
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .leaflet-interactive.county-shape {
+    transition:none!important;
+  }
+}
+
 .leaflet-control-attribution {
   font-size:8px!important;
 }
@@ -629,5 +645,658 @@ body {
 @media(max-width:390px) {
   .sidecards {
     grid-template-columns:1fr;
+  }
+}
+
+/* Field desk redesign: calmer hierarchy, wider map, and responsive chat drawer. */:root {
+  --ink:#18352b;
+  --muted:#6c7e74;
+  --paper:#f3f4ee;
+  --green:#205b43;
+  --line:#dfe6dc;
+  --lime:#d6e99a;
+  --clay:#d68a61;
+  --surface:#fff;
+}
+
+body {
+  background:var(--paper);
+  color:var(--ink);
+  font-family:'DM Sans',sans-serif;
+  font-size:14px;
+  letter-spacing:-.01em;
+}
+
+.shell {
+  max-width:1800px;
+  grid-template-columns:minmax(0,1fr) 368px;
+  min-height:100vh;
+}
+
+.main {
+  padding:24px clamp(20px,3vw,48px) 40px;
+  min-width:0;
+}
+
+.top {
+  min-height:54px;
+  margin-bottom:30px;
+  border-bottom:1px solid #dfe5dc;
+  padding-bottom:17px;
+}
+
+.brand {
+  font-size:20px;
+  letter-spacing:-.7px;
+}
+
+.logo {
+  border-radius:11px;
+  width:38px;
+  height:38px;
+  background:var(--green);
+  color:#e2efbb;
+  font-size:0;
+}
+
+.logo:after {
+  content:'S';
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:-1px;
+}
+
+.subbrand {
+  font-size:9px;
+  letter-spacing:1.3px;
+  color:#75877a;
+}
+
+.top-actions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.date {
+  background:transparent;
+  border:1px solid #dce4da;
+  padding:9px 13px;
+  color:#64786a;
+  font-size:10px;
+}
+
+.chat-toggle {
+  display:none;
+  background:#205b43;
+  color:#fff;
+  border:0;
+  border-radius:9px;
+  padding:10px 13px;
+  font:600 11px 'DM Sans';
+  cursor:pointer;
+}
+
+.chat-toggle span {
+  margin-left:10px;
+  color:#d6e99a;
+}
+
+.headline {
+  margin:34px 0 24px;
+  align-items:center;
+}
+
+.eyebrow {
+  color:#627b68;
+  font-size:10px;
+  letter-spacing:1.25px;
+}
+
+.headline h1 {
+  font-size:clamp(28px,3vw,40px);
+  line-height:1.1;
+  letter-spacing:-1.6px;
+  margin:9px 0 8px;
+  max-width:740px;
+}
+
+.headline p {
+  font-size:13px;
+  color:#718177;
+  line-height:1.5;
+}
+
+.live {
+  background:#e6efdf;
+  padding:8px 11px;
+  border-radius:30px;
+  color:#426b45;
+  font-size:9px;
+  white-space:nowrap;
+}
+
+.stats {
+  gap:0;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:14px;
+  margin-bottom:18px;
+  overflow:hidden;
+  box-shadow:0 5px 20px #173a2810;
+}
+
+.stat {
+  border:0;
+  border-radius:0;
+  background:transparent;
+  padding:16px 20px;
+  min-width:0;
+}
+
+.stat+.stat {
+  border-left:1px solid #e7ece5;
+}
+
+.stat label {
+  color:#788a7c;
+  font-size:9px;
+  letter-spacing:.8px;
+}
+
+.stat strong {
+  font-size:25px;
+  letter-spacing:-.8px;
+  margin:8px 0 3px;
+}
+
+.stat small {
+  font-size:10px;
+  color:#758579;
+}
+
+.content {
+  grid-template-columns:minmax(0,1fr) 310px;
+  gap:16px;
+  align-items:start;
+}
+
+.card {
+  border:1px solid #e0e6dd;
+  border-radius:15px;
+  box-shadow:0 5px 20px #173a2809;
+}
+
+.mapcard {
+  padding:20px;
+  min-height:0;
+}
+
+.cardhead {
+  align-items:center;
+  gap:12px;
+}
+
+.cardhead h2 {
+  font-size:15px;
+  letter-spacing:-.3px;
+  margin:0 0 5px;
+}
+
+.cardhead p {
+  font-size:11px;
+  color:#78877d;
+}
+
+.select {
+  border-color:#d8e2d7;
+  border-radius:9px;
+  padding:9px 11px;
+  font:10px 'DM Sans';
+  color:#3f5b49;
+}
+
+.maparea {
+  height:min(62vh,620px);
+  min-height:460px;
+  border-radius:12px;
+  background:#e8eee5;
+  margin-top:15px;
+}
+
+.legend {
+  gap:9px;
+  font-size:10px;
+  margin-top:10px;
+  color:#65776b;
+}
+
+.mapnote {
+  font-size:9px;
+  color:#748578;
+}
+
+.sidecards {
+  gap:14px;
+}
+
+.mini {
+  padding:18px;
+}
+
+.mini h3 {
+  font-size:13px;
+  letter-spacing:-.2px;
+  margin:0 0 13px;
+}
+
+.focus {
+  border-radius:12px;
+  padding:14px;
+  background:#f1f5eb;
+}
+
+.focus strong {
+  font-size:15px;
+}
+
+.badge {
+  font-size:8px;
+  letter-spacing:.4px;
+  padding:6px 8px;
+}
+
+.risk {
+  font-size:30px;
+  letter-spacing:-1px;
+  margin-top:10px;
+}
+
+.risk small {
+  font-size:10px;
+}
+
+.barlabel {
+  font-size:10px;
+  margin:14px 0 6px;
+  color:#6c7e74;
+}
+
+.bar {
+  height:6px;
+}
+
+.action {
+  border-radius:11px;
+  padding:13px;
+  margin-top:14px;
+  font-size:11px;
+  line-height:1.55;
+}
+
+.action b {
+  font-size:9px;
+}
+
+.feed {
+  padding:12px 0;
+  gap:10px;
+}
+
+.feed strong {
+  font-size:10px;
+}
+
+.feed span {
+  font-size:9px;
+}
+
+.feedicon {
+  width:28px;
+  height:28px;
+  border-radius:9px;
+}
+
+.chat {
+  height:100vh;
+  position:sticky;
+  top:0;
+  border-left:1px solid #dfe6dc;
+  background:#fbfcf8;
+  box-shadow:-8px 0 28px #173a2807;
+}
+
+.chathead {
+  padding:23px 22px;
+  border-bottom:1px solid var(--line);
+}
+
+.chathead h2 {
+  font-size:16px;
+  letter-spacing:-.4px;
+}
+
+.chathead p {
+  font-size:10px;
+  color:#738378;
+}
+
+.chat-tools {
+  display:flex;
+  gap:12px;
+  align-items:center;
+}
+
+.online {
+  float:none;
+  margin:0;
+  font-size:9px;
+}
+
+.chat-close {
+  display:none;
+  width:30px;
+  height:30px;
+  border:1px solid var(--line);
+  background:white;
+  border-radius:8px;
+  font-size:18px;
+  color:#53685a;
+  cursor:pointer;
+}
+
+.messages {
+  padding:20px;
+}
+
+.msg {
+  font-size:12px;
+  line-height:1.65;
+  border-radius:13px;
+  padding:13px 14px;
+}
+
+.tag {
+  font-size:9px;
+}
+
+.quick button {
+  font-size:10px;
+  padding:8px 10px;
+}
+
+.inputwrap {
+  padding:14px 18px 18px;
+}
+
+.inputbox {
+  border-radius:13px;
+  padding:10px;
+}
+
+.inputbox textarea {
+  font-size:12px;
+}
+
+.send {
+  width:34px;
+  height:34px;
+  border-radius:10px;
+}
+
+.disclaimer {
+  font-size:9px;
+}
+
+.leaflet-interactive.county-shape {
+  transition:filter .2s ease,fill-opacity .2s ease,stroke-width .2s ease;
+}
+
+.leaflet-interactive.county-shape:hover,.leaflet-interactive.county-shape.is-selected {
+  filter:drop-shadow(0 3px 5px #173a2840);
+}
+
+@media(max-width:1380px) {
+  .shell {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .chat {
+    position:fixed;
+    z-index:1000;
+    right:0;
+    top:0;
+    width:min(400px,92vw);
+    height:100dvh;
+    transform:translateX(105%);
+    transition:transform .28s ease;
+    box-shadow:-20px 0 60px #12271d30;
+  }
+  .shell.chat-open .chat {
+    transform:translateX(0);
+  }
+  .chat-toggle {
+    display:inline-flex;
+    align-items:center;
+  }
+  .chat-close {
+    display:grid;
+    place-items:center;
+  }
+  .content {
+    grid-template-columns:minmax(0,1fr) 310px;
+  }
+}
+
+@media(max-width:1000px) {
+  .main {
+    padding:18px 22px 30px;
+  }
+  .content {
+    grid-template-columns:minmax(0,1fr) 285px;
+    gap:12px;
+  }
+  .mapcard {
+    padding:15px;
+  }
+  .maparea {
+    min-height:410px;
+    height:52vh;
+  }
+  .mini {
+    padding:15px;
+  }
+  .headline {
+    margin:26px 0 19px;
+  }
+}
+
+@media(max-width:760px) {
+  .main {
+    padding:14px 14px 25px;
+  }
+  .top {
+    margin-bottom:22px;
+  }
+  .date {
+    display:none;
+  }
+  .headline {
+    align-items:start;
+    margin:22px 0 17px;
+  }
+  .headline h1 {
+    font-size:29px;
+  }
+  .headline p {
+    font-size:12px;
+  }
+  .live {
+    font-size:8px;
+    padding:7px 9px;
+  }
+  .stats {
+    grid-template-columns:1fr 1fr;
+  }
+  .stat {
+    padding:12px 13px;
+  }
+  .stat:nth-child(3) {
+    border-left:0;
+    border-top:1px solid #e7ece5;
+  }
+  .stat:nth-child(4) {
+    border-top:1px solid #e7ece5;
+  }
+  .stat strong {
+    font-size:21px;
+  }
+  .content {
+    grid-template-columns:minmax(0,1fr);
+  }
+  .sidecards {
+    display:grid;
+    grid-template-columns:1fr 1fr;
+  }
+  .maparea {
+    height:55vh;
+    min-height:360px;
+  }
+  .mapcard {
+    padding:13px;
+  }
+  .cardhead {
+    align-items:start;
+  }
+  .cardhead p {
+    max-width:240px;
+  }
+  .select {
+    max-width:140px;
+  }
+  .mapnote {
+    display:none;
+  }
+  .legend {
+    flex-wrap:wrap;
+  }
+  .sidecards .mini:first-child {
+    grid-column:1/-1;
+  }
+}
+
+@media(max-width:480px) {
+  .brand {
+    font-size:17px;
+  }
+  .subbrand {
+    font-size:7px;
+    letter-spacing:.9px;
+  }
+  .logo {
+    width:34px;
+    height:34px;
+  }
+  .headline h1 {
+    font-size:25px;
+  }
+  .sidecards {
+    grid-template-columns:1fr;
+  }
+  .sidecards .mini:first-child {
+    grid-column:auto;
+  }
+  .maparea {
+    height:440px;
+    min-height:380px;
+  }
+  .mapcard {
+    padding:11px;
+  }
+  .cardhead {
+    flex-direction:column;
+  }
+  .cardhead>div:last-child {
+    align-self:flex-end;
+    margin-top:-4px;
+  }
+  .stat label {
+    font-size:8px;
+  }
+  .stat small {
+    font-size:9px;
+  }
+  .chat-toggle {
+    padding:9px 10px;
+    font-size:10px;
+  }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .chat {
+    transition:none;
+  }
+  .leaflet-interactive.county-shape {
+    transition:none!important;
+  }
+}
+
+.workflow-card {
+  display:grid;
+  gap:8px;
+  margin-top:10px;
+  padding:10px;
+  background:#fff;
+  border:1px solid #e4e9df;
+  border-radius:10px;
+  font-size:10px;
+}
+
+.workflow-region {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding-bottom:7px;
+  border-bottom:1px solid #edf0e9;
+  font:9px 'DM Mono';
+  color:#526958;
+}
+
+.workflow-focus {
+  border:1px solid #dce6d9;
+  border-radius:7px;
+  background:#f7f9f4;
+  padding:6px 8px;
+  color:#365d43;
+  font:9px 'DM Sans';
+  cursor:pointer;
+}
+
+.workflow-row {
+  display:grid;
+  grid-template-columns:74px minmax(0,1fr);
+  gap:7px;
+  line-height:1.45;
+}
+
+.workflow-label {
+  font:8px 'DM Mono';
+  letter-spacing:.35px;
+  text-transform:uppercase;
+  color:#859188;
+}
+
+.workflow-value {
+  color:#31483a;
+}
+
+.workflow-note {
+  font-size:8px;
+  color:#88958b;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .leaflet-zoom-animated {
+    transition:none!important;
   }
 }

@@ -6,7 +6,7 @@
 
 ## Run locally
 
-The frontend and chat API run together in one Node.js server (Node 18 or newer; no package installation required):
+The frontend and chat API run together in one Node.js server (Node 18 or newer; no package installation required). At narrower widths, Ask Shamba opens in a right-side drawer so the map and county insights keep their working width:
 
 ```sh
 npm start
@@ -18,11 +18,11 @@ Open [http://localhost:8000](http://localhost:8000). Set `PORT` to use another p
 
 Without credentials, chat uses a local mock workflow and labels replies accordingly. To connect an OpenAI-compatible chat completion API, set `AI_PROVIDER=openai-compatible`; for Claude, set `AI_PROVIDER=anthropic`. In either case, copy `.env.example` to `.env` and configure `AI_API_KEY` and `AI_MODEL`. Claude defaults to `claude-sonnet-4-6` and Anthropic's Messages API; OpenAI-compatible defaults to `gpt-4o-mini` and Chat Completions. `AI_BASE_URL` can override the provider endpoint. Keep `.env` private; it is ignored by Git. If the provider is unavailable, the server falls back to mock replies.
 
-The backend passes a short safety and data-context instruction with the selected county and user message. It tells the assistant that map indicators are synthetic and forbids claiming KADIC access or presenting answers as verified agronomic advice. This is a prototype workflow, not a validated advisory service.
+The backend passes the selected county, active map layer, displayed demo indicators, provenance status, and recent conversation turns. Replies should separate the displayed signal from what it may imply and what to verify next. The assistant is instructed that map indicators are synthetic, must not claim KADIC access, and must not present answers as verified agronomic advice. Mock responses use the same selected context, and provider failures are labeled when they fall back to mock mode. This is a prototype workflow, not a validated advisory service.
 
 ## What is in the demo
 
-- Interactive OpenStreetMap view centered on Kenya, with prebuilt county polygon boundaries and clickable county selection. Approximate markers remain as a fallback if the boundary service is unavailable.
+- Interactive OpenStreetMap view centered on Kenya, with prebuilt county polygon boundaries, hover lift, and a persistent selected-region state. Clicking a region zooms to it and updates the county panel. Risk-tier fills use synthetic demo categories; approximate markers remain only as a fallback if the boundary service is unavailable.
 - Sample rainfall, heat-stress, and soil-moisture display layers.
 - County summary panel with a sample risk signal and suggested action.
 - Chat UI connected to the local `/api/chat` workflow, with example questions.
@@ -32,7 +32,7 @@ The county polygon layer is the [DebunkTech Kenya map dataset](https://github.co
 
 ## Project context
 
-See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the shared Fixathon brief, data provenance rules, assumptions, risks, and suggested next steps for contributors. See [CONTRIBUTING.md](CONTRIBUTING.md) for the feature-branch and pull-request workflow.
+See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the shared Fixathon brief, data provenance rules, assumptions, risks, and suggested next steps for contributors. See [CONTRIBUTING.md](CONTRIBUTING.md) for the feature-branch and pull-request workflow. See [DASHBOARD_UX_NOTES.md](DASHBOARD_UX_NOTES.md) for design references and applied interaction patterns.
 
 ## Data and attribution
 

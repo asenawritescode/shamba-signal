@@ -16,7 +16,11 @@
             <div class="subbrand">CLIMATE INTELLIGENCE FOR FOOD SYSTEMS</div>
           </div>
         </div>
-        <div class="date">KENYA&nbsp; / &nbsp;15 DEC 2026</div>
+        <div class="top-actions">
+          <div class="date">KENYA&nbsp; / &nbsp;15 DEC 2026</div>
+          <button class="chat-toggle" id="open-chat" type="button">Ask Shamba <span>↗</span>
+          </button>
+        </div>
       </header>
       <section class="headline">
         <div>
@@ -131,27 +135,25 @@
         </div>
       </section>
     </main>
-    <aside class="chat">
+    <aside class="chat" id="chat-panel">
       <div class="chathead">
-        <h2>Ask Shamba</h2>
-        <p>Your climate and farm decision assistant</p>
-        <span class="online">● READY</span>
+        <div>
+          <h2>Ask Shamba</h2>
+          <p>Your climate and farm decision assistant</p>
+        </div>
+        <div class="chat-tools">
+          <span class="online">● READY</span>
+          <button class="chat-close" id="close-chat" type="button" aria-label="Close chat">×</button>
+        </div>
       </div>
       <div class="messages" id="messages">
         <div class="day">TODAY · DEMO SESSION</div>
         <div class="msg bot">
           <span class="tag">SHAMBA · COUNTY ADVISOR</span>Habari! Explore the county outlook. Select a county on the map, or ask about rainfall, planting windows, or climate risks.</div>
         <div class="quick">
-          <button data-q="What should farmers in Makueni do this week?">Makueni actions</button>
-          <button data-q="Which counties have highest dry spell risk?">Highest risk counties</button>
-          <button data-q="Explain this rainfall outlook">Explain outlook</button>
-        </div>
-        <div class="msg user">What should farmers in Makueni do this week?</div>
-        <div class="msg bot">
-          <span class="tag">SHAMBA · RESPONSE</span>For <b>Makueni</b>, the mock outlook shows rainfall about <b>24% below average</b> with moderate heat stress. Consider staggered planting after rainfall is confirmed.<div class="recommend">
-            <b>Decision: wait for confirmed rainfall</b>
-            <div class="recmeta">Synthetic county indicators · confidence 72%</div>
-          </div>
+          <button data-action="selected">Explain selected county</button>
+          <button data-q="Can I compare counties?">Compare county data</button>
+          <button data-q="What local information should I check before acting?">What should I verify?</button>
         </div>
       </div>
       <div class="inputwrap">
@@ -159,7 +161,7 @@
           <textarea id="prompt" rows="1" placeholder="Ask about a county or climate risk…"></textarea>
           <button class="send" id="send" aria-label="Send">↑</button>
         </div>
-        <div class="disclaimer">Demo assistant · sample data, not agronomic advice</div>
+        <div class="disclaimer">Sample indicators only · not live KADIC/weather data or agronomic advice</div>
       </div>
     </aside>
   </div>

@@ -41,9 +41,10 @@ The repository currently contains a static frontend and a small Node.js server:
 - Synthetic rainfall, heat, soil-moisture, risk, confidence, and planting-action values.
 - County summary cards and a chat panel connected to the local `/api/chat` endpoint. With `AI_API_KEY`, the server supports OpenAI-compatible Chat Completions (`AI_PROVIDER=openai-compatible`) or Anthropic Claude Messages (`AI_PROVIDER=anthropic`); without credentials it returns clearly labeled canned mock replies.
 - The backend prompt tells the model that climate indicators are synthetic, KADIC is not connected, and advice must not be represented as verified agronomic guidance. Provider errors fall back to mock responses.
+- Chat requests include the selected county, active map layer, displayed sample indicators, and the latest four user/assistant turns. Responses label the synthetic sample context; provider failures are identified when falling back to mock responses.
 - KML upload control for rendering additional user-supplied KML features.
 
-Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` to `.env` to configure an AI provider; `.env` is gitignored. External network access is required for OSM tiles, Leaflet/TopoJSON libraries loaded through CDNs, and any configured hosted model API. The prototype is for demonstration, not operational agricultural advice.
+Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` to `.env` to configure an AI provider; `.env` is gitignored. External network access is required for OSM tiles, Leaflet/TopoJSON libraries loaded through CDNs, and any configured hosted model API. County polygons use subtle hover emphasis and persistent selected styling; clicking a county zooms to that geography and updates the county panel. See `DASHBOARD_UX_NOTES.md` for research references and applied patterns. The prototype is for demonstration, not operational agricultural advice.
 
 ## Assumptions and unresolved questions
 
