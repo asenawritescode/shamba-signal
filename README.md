@@ -20,6 +20,17 @@ Without credentials, chat uses a local mock workflow and labels replies accordin
 
 The backend passes a short safety and data-context instruction with the selected county and user message. It tells the assistant that map indicators are synthetic and forbids claiming KADIC access or presenting answers as verified agronomic advice. This is a prototype workflow, not a validated advisory service.
 
+### Mkulima Gemma advisory endpoint
+
+`POST /api/advice` returns structured, farmer-ready advice (urgency, water budget, action steps costed in KES, a short voice script for text-to-speech, market timing tip, and safety notice). The system prompt lives in [prompts/mkulima-gemma.md](prompts/mkulima-gemma.md) and requires strict JSON output.
+
+```sh
+curl -s localhost:8000/api/advice -H 'content-type: application/json' \
+  -d '{"county":"Garissa","language":"sw","rainfall_mm":5,"max_temp_c":38,"soil_moisture":"dry","focus":"goats and sorghum"}'
+```
+
+Fields: `county` (required), `language` (`en`, `sw`, `ki_kam`, `so`), `rainfall_mm`, `max_temp_c`, `soil_moisture`, `focus`. The server validates the model's JSON and falls back to a clearly labelled mock response (`mode: "mock"`) if no API key is set or the output is malformed. Weather values are whatever the caller supplies; the prompt forbids inventing numbers or prices.
+
 ## What is in the demo
 
 - Interactive OpenStreetMap view centered on Kenya, with prebuilt county polygon boundaries and clickable county selection. Approximate markers remain as a fallback if the boundary service is unavailable.
