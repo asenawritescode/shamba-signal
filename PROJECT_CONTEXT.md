@@ -37,13 +37,13 @@ Never invent live KADIC data, claim dashboard access, or imply that KIAMIS recor
 The repository currently contains a static frontend and a small Node.js server:
 
 - Leaflet map with OpenStreetMap basemap centered on Kenya.
-- Selectable county point markers at approximate locations; they are not county boundary polygons.
+- Prebuilt county polygons are fetched at runtime from the DebunkTech Kenya map TopoJSON on jsDelivr; approximate county markers remain as fallback if the external boundary asset fails. This boundary source is not KADIC data.
 - Synthetic rainfall, heat, soil-moisture, risk, confidence, and planting-action values.
 - County summary cards and a chat panel connected to the local `/api/chat` endpoint. With `AI_API_KEY`, the server supports OpenAI-compatible Chat Completions (`AI_PROVIDER=openai-compatible`) or Anthropic Claude Messages (`AI_PROVIDER=anthropic`); without credentials it returns clearly labeled canned mock replies.
 - The backend prompt tells the model that climate indicators are synthetic, KADIC is not connected, and advice must not be represented as verified agronomic guidance. Provider errors fall back to mock responses.
-- KML upload control intended to render user-supplied KML features on the map. No Kenya county KML is bundled, and boundary provenance must be recorded if one is added.
+- KML upload control for rendering additional user-supplied KML features.
 
-Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` to `.env` to configure an AI provider; `.env` is gitignored. External network access is required for OSM tiles, Leaflet/toGeoJSON assets loaded through CDNs, and any configured hosted model API. The prototype is for demonstration, not operational agricultural advice.
+Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` to `.env` to configure an AI provider; `.env` is gitignored. The Baringo ward ranking is interactive and uses values transcribed from the user-provided screenshot; the meaning of “share” is unknown, and no other county values are supplied. External network access is required for OSM tiles, Leaflet/TopoJSON assets loaded through CDNs, the boundary file, and any configured hosted model API. The prototype is for demonstration, not operational agricultural advice.
 
 ## Assumptions and unresolved questions
 
