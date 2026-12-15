@@ -6,7 +6,7 @@
 
 ## Run locally
 
-The frontend and chat API run together in one Node.js server (Node 18 or newer; no package installation required):
+The frontend and chat API run together in one Node.js server (Node 18 or newer; no package installation required). At narrower widths, Ask Shamba opens in a right-side drawer so the map and county insights keep their working width:
 
 ```sh
 npm start

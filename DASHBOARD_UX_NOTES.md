@@ -15,7 +15,7 @@ Research checked 15 December 2026. These references informed the prototype's int
 
 ## Applied to Shamba Signal
 
-- County boundaries now have a restrained lift effect on hover and a persistent selected outline/fill after click. Once polygons load, the overlapping approximate point markers are removed; they appear only if the boundary service fails. Polygon colors indicate synthetic risk tiers. Clicking a county zooms the map to that region and updates the county panel and chart scope.
+- County boundaries now have a restrained lift effect on hover and a persistent selected outline/fill after click. The latest visual pass uses a calmer field-desk palette, stronger type hierarchy, a larger map, a compact KPI strip, and a wider insight rail to avoid the crowded/cropped layout seen in the supplied screenshot. On medium and small screens, chat opens as a right-side drawer rather than stealing map width. Once polygons load, the overlapping approximate point markers are removed; they appear only if the boundary service fails. Polygon colors indicate synthetic risk tiers. Clicking a county zooms the map to that region and updates the county panel and chart scope.
 - The Baringo ward chart keeps the selected row visibly highlighted and clicking a ward focuses the map on Baringo. Its values are transcribed from the user's screenshot; the meaning of “share” is unknown. Other counties show an explicit no-data state.
 - The map and chart use shared selection state. If more data sources are connected, add a visible reporting period, metric definition, source, and “as of” freshness field before treating them as decision reports.
 - Hover motion is subtle and removed when the operating system requests reduced motion.
