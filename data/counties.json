@@ -1,0 +1,11 @@
+{
+  "_about": "Single source of truth for the 47 county names, used by server.mjs (validation) and app.js (matching boundary features). Geometry comes from data/boundaries/counties.topojson.",
+  "counties": [
+    "Turkana", "Marsabit", "Mandera", "Wajir", "West Pokot", "Samburu", "Isiolo", "Meru",
+    "Tharaka-Nithi", "Embu", "Kitui", "Machakos", "Makueni", "Garissa", "Tana River", "Lamu", "Kilifi",
+    "Mombasa", "Kwale", "Taita-Taveta", "Kajiado", "Nairobi", "Kiambu", "Murang’a", "Nyeri", "Kirinyaga",
+    "Nyandarua", "Laikipia", "Nakuru", "Baringo", "Elgeyo-Marakwet", "Uasin Gishu", "Trans Nzoia",
+    "Nandi", "Bungoma", "Kakamega", "Vihiga", "Busia", "Siaya", "Kisumu", "Homa Bay", "Migori", "Kisii",
+    "Nyamira", "Kericho", "Bomet", "Narok"
+  ]
+}
