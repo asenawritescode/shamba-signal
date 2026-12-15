@@ -12,6 +12,6 @@ git switch -c feature/short-description
 git push -u origin feature/short-description
 ```
 
-Open a pull request from the feature branch into `main`. Include a summary, screenshots for UI changes, and notes about data sources and synthetic values. After review and merge, update local `main` before starting the next feature branch.
+Open a pull request from the feature branch into `main`. Include a summary, screenshots for UI changes, and notes about data sources. After review and merge, update local `main` before starting the next feature branch.
 
-Never commit `.env`, API keys, credentials, or private farmer/KADIC/KIAMIS data. Keep mock values labeled and document public dataset attribution and licensing.
+Never commit `.env`, API keys, credentials, or private farmer/KADIC/KIAMIS data. Do not add synthetic or placeholder data values; show missing data as missing. Document public dataset attribution and licensing.

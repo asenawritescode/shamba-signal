@@ -28,28 +28,28 @@
           <h1>Know what the season is bringing.</h1>
           <p>Explore county conditions and find the next best action.</p>
         </div>
-        <div class="live">● &nbsp;DEMO DATA</div>
+        <div class="live" id="data-status">● &nbsp;CLIMATE DATA NOT CONNECTED YET</div>
       </section>
       <section class="stats">
         <div class="stat">
           <label>Counties on map</label>
           <strong>47</strong>
-          <small>Illustrative county view</small>
+          <small>Boundaries · DebunkTech/kenya-map (MIT)</small>
         </div>
-        <div class="stat">
+        <div class="stat stat-empty">
           <label>Rainfall outlook</label>
-          <strong>−18%</strong>
-          <small>Below seasonal average · sample</small>
+          <strong>—</strong>
+          <small>No data connected yet</small>
         </div>
-        <div class="stat">
-          <label>Elevated risk</label>
-          <strong>12 counties</strong>
-          <small>Dry spell watch · sample</small>
+        <div class="stat stat-empty">
+          <label>Soil moisture</label>
+          <strong>—</strong>
+          <small>No data connected yet</small>
         </div>
-        <div class="stat">
-          <label>Action window</label>
-          <strong>8 days</strong>
-          <small>Illustrative estimate</small>
+        <div class="stat stat-empty">
+          <label>Planting timing</label>
+          <strong>—</strong>
+          <small>No data connected yet</small>
         </div>
       </section>
       <section class="content">
@@ -57,10 +57,10 @@
           <div class="cardhead">
             <div>
               <h2>Kenya county climate map</h2>
-              <p>OpenStreetMap basemap · select a county marker</p>
+              <p>OpenStreetMap basemap · select a county</p>
             </div>
             <label class="select" style="cursor:pointer">Load KML<input id="kmlFile" type="file" accept=".kml,.kmz,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz" hidden></label>
-            <select class="select" id="layer">
+            <select class="select" id="layer" disabled title="Climate layers appear once real data is connected">
               <option value="rain">Rainfall outlook</option>
               <option value="heat">Heat stress</option>
               <option value="soil">Soil moisture</option>
@@ -68,13 +68,7 @@
           </div>
           <div class="maparea" id="map"></div>
           <div class="legend">
-            <span>Lower concern</span>
-            <i class="swatch" style="background:#d9e6c6"></i>
-            <i class="swatch" style="background:#cde1a4"></i>
-            <i class="swatch" style="background:#e8d88d"></i>
-            <i class="swatch" style="background:#edb28b"></i>
-            <span>Higher concern</span>
-            <span class="mapnote">OSM map · synthetic county indicators</span>
+            <span>County outlines only · no climate layer connected yet</span>
           </div>
         </div>
         <div class="sidecards">
@@ -82,54 +76,13 @@
             <h3>Selected county</h3>
             <div class="focus">
               <div class="row">
-                <strong id="focus-name">Makueni</strong>
-                <span class="badge" id="focus-badge">DRY SPELL WATCH</span>
+                <strong id="focus-name">No county selected</strong>
+                <span class="badge" id="focus-badge">NO DATA YET</span>
               </div>
-              <div class="risk">
-                <span id="focus-rain">−24%</span> <small>rain vs average</small>
-              </div>
-            </div>
-            <div class="barlabel">
-              <span>Signal confidence</span>
-              <b id="confidence">72%</b>
-            </div>
-            <div class="bar">
-              <i id="confidence-bar" style="width:72%"></i>
-            </div>
-            <div class="barlabel">
-              <span>Heat stress risk</span>
-              <b id="heat">Moderate</b>
-            </div>
-            <div class="bar orange">
-              <i id="heat-bar" style="width:54%"></i>
             </div>
             <div class="action">
-              <b>Suggested action · demo</b>
-              <span id="suggestion">Consider staggered planting after the next confirmed rainfall. Check local forecast before sowing.</span>
-            </div>
-          </div>
-          <div class="card mini">
-            <h3>Regional signals</h3>
-            <div class="feed">
-              <div class="feedicon">☁</div>
-              <div>
-                <strong>Rainfall onset is uneven</strong>
-                <span>Eastern counties · next 10 days</span>
-              </div>
-            </div>
-            <div class="feed">
-              <div class="feedicon">⌁</div>
-              <div>
-                <strong>Heat stress increasing</strong>
-                <span>Lower eastern region · watch</span>
-              </div>
-            </div>
-            <div class="feed">
-              <div class="feedicon">◉</div>
-              <div>
-                <strong>Planting window approaching</strong>
-                <span>Central highlands · 8–12 days</span>
-              </div>
+              <b>Climate and soil data</b>
+              <span id="focus-note">Select a county on the map. Rainfall, soil and forecast indicators are not connected yet, so no values or recommendations are shown.</span>
             </div>
           </div>
         </div>
@@ -147,11 +100,11 @@
         </div>
       </div>
       <div class="messages" id="messages">
-        <div class="day">TODAY · DEMO SESSION</div>
+        <div class="day">TODAY</div>
         <div class="msg bot">
-          <span class="tag">SHAMBA · COUNTY ADVISOR</span>Habari! Explore the county outlook. Select a county on the map, or ask about rainfall, planting windows, or climate risks.</div>
+          <span class="tag">SHAMBA · COUNTY ADVISOR</span>Habari! Select a county on the map. Climate data is not connected yet, so I can only tell you what is and isn’t available.</div>
         <div class="quick">
-          <button data-action="selected">Explain selected county</button>
+          <button data-action="selected">What data is available?</button>
           <button data-q="Can I compare counties?">Compare county data</button>
           <button data-q="What local information should I check before acting?">What should I verify?</button>
         </div>
@@ -161,7 +114,7 @@
           <textarea id="prompt" rows="1" placeholder="Ask about a county or climate risk…"></textarea>
           <button class="send" id="send" aria-label="Send">↑</button>
         </div>
-        <div class="disclaimer">Sample indicators only · not live KADIC/weather data or agronomic advice</div>
+        <div class="disclaimer">Guidance, not a guarantee. Confirm with your local extension officer.</div>
       </div>
     </aside>
   </div>

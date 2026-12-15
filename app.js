@@ -1,12 +1,11 @@
 // Shamba Signal frontend. Loaded as an ES module from index.html.
-// County names and marker points come from data/counties.json (shared with server.mjs).
+// No climate values are shown until real data sources are connected: the map shows
+// county outlines only, and the county card says plainly that no data is available.
 
-const countyData = await (await fetch('data/counties.json')).json();
-// Tuple shape [name, lat, lon, synthetic risk class] keeps the map code below compact.
-const counties = countyData.counties.map((c) => [c.name, c.lat, c.lon, c.synthetic_risk_class]);
-const geo = Object.fromEntries(countyData.counties.map((c) => [c.name, [c.lat, c.lon]]));
+const { counties } = await (await fetch('data/counties.json')).json();
 
-const leafletMap = L.map('map', { scrollWheelZoom: false }).setView(geo.Makueni, 6);
+// Initial view is roughly Kenya; it is refit to the boundary file once that loads.
+const leafletMap = L.map('map', { scrollWheelZoom: false }).setView([0.2, 37.9], 6);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 18,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
@@ -15,12 +14,9 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
 // Debug handle for headless browser checks; not used by the app itself.
 window.shambaDebug = { map: leafletMap };
 
-let selected = 'Makueni';
-let activeLayer = 'rain';
-let markers = [];
+let selected = null;
 let boundaryLayers = [];
 let selectedBoundary = null;
-let boundaryMode = false;
 let chatHistory = [];
 let chatSending = false;
 
@@ -35,66 +31,40 @@ const normalizeCountyName = (value) =>
     .replace(/\s+/g, ' ')
     .trim();
 const boundaryAliases = { 'elegeyo marakwet': 'Elgeyo-Marakwet' }; // upstream spelling in counties.topojson
-function countyIndexFor(name) {
+function countyNameFor(name) {
   const key = normalizeCountyName(name);
-  const canonical = boundaryAliases[key];
-  return counties.findIndex(([n]) => (canonical ? n === canonical : normalizeCountyName(n) === key));
+  return boundaryAliases[key] || counties.find((n) => normalizeCountyName(n) === key) || null;
 }
-
-// SYNTHETIC: the risk class is a hardcoded placeholder from data/counties.json.
-function riskFor(n) {
-  return counties[countyIndexFor(n)]?.[3] || 'mid';
-}
-function riskColor(r) {
-  return r === 'dry' ? '#edb28b' : r === 'mid' ? '#e8d88d' : '#d9e6c6';
-}
-
-function draw() {
-  markers.forEach((m) => m.remove());
-  markers = [];
-  if (boundaryMode) return;
-  counties.forEach(([n, , , r], i) => {
-    const m = L.circleMarker(geo[n], {
-      radius: n === selected ? 8 : 6,
-      color: '#fff',
-      weight: 2,
-      fillColor: n === selected ? '#285c43' : riskColor(r),
-      fillOpacity: 1,
-    })
-      .addTo(leafletMap)
-      .bindTooltip(n + ' · synthetic indicator', { className: 'county-tip' });
-    m.on('click', () => choose(n, r, i));
-    markers.push(m);
-  });
-}
-draw();
 
 const boundaryStyle = (active) => ({
-  weight: active ? 2.8 : 1.4,
-  fillOpacity: active ? 0.9 : 0.58,
   color: active ? '#285c43' : '#ffffff',
+  weight: active ? 2.8 : 1.4,
+  fillColor: active ? '#9fc3ad' : '#d6dfd8',
+  fillOpacity: active ? 0.75 : 0.45,
 });
+
+function selectBoundary(layer) {
+  selectedBoundary = layer;
+  boundaryLayers.forEach((item) => {
+    const active = item === layer;
+    item.getElement()?.classList.toggle('is-selected', active);
+    item.setStyle(boundaryStyle(active));
+  });
+}
 
 // Vendored, pinned copy; provenance in data/boundaries/counties.source.json.
 async function loadCountyBoundaries() {
   try {
     const res = await fetch('data/boundaries/counties.topojson');
-    if (!res.ok) throw Error('boundary fetch failed');
+    if (!res.ok) throw Error('boundary file returned ' + res.status);
     const topo = await res.json();
-    const object = topo.objects[Object.keys(topo.objects)[0]];
-    const geojson = topojson.feature(topo, object);
+    const geojson = topojson.feature(topo, topo.objects[Object.keys(topo.objects)[0]]);
     const countyLayer = L.geoJSON(geojson, {
-      style: (feature) => ({
-        color: '#ffffff',
-        weight: 1.4,
-        fillColor: riskColor(riskFor(feature.properties?.name)),
-        fillOpacity: 0.58,
-      }),
+      style: () => boundaryStyle(false),
       onEachFeature: (feature, layer) => {
-        const countyIndex = countyIndexFor(feature.properties?.name);
-        const countyName = countyIndex >= 0 ? counties[countyIndex][0] : feature.properties?.name || 'Kenya county';
+        const name = countyNameFor(feature.properties?.name);
         layer.options.className = 'county-shape';
-        layer.bindTooltip(countyName);
+        layer.bindTooltip(name || feature.properties?.name || 'Kenya county');
         boundaryLayers.push(layer);
         layer.on('mouseover', () => {
           layer.setStyle(boundaryStyle(true));
@@ -102,26 +72,17 @@ async function loadCountyBoundaries() {
         });
         layer.on('mouseout', () => layer.setStyle(boundaryStyle(layer === selectedBoundary)));
         layer.on('click', () => {
-          if (countyIndex >= 0) {
-            selectedBoundary = layer;
-            boundaryLayers.forEach((item) => item.getElement()?.classList.toggle('is-selected', item === layer));
-            layer.setStyle(boundaryStyle(true));
-            choose(countyName, counties[countyIndex][3], countyIndex);
-          } else {
-            console.warn('Boundary feature has no matching county in data/counties.json:', countyName);
-          }
+          if (!name) return console.warn('Boundary feature has no matching county in data/counties.json:', feature.properties);
+          selectBoundary(layer);
+          choose(name);
           leafletMap.fitBounds(layer.getBounds(), { padding: [25, 25] });
         });
       },
     }).addTo(leafletMap);
-    boundaryMode = true;
-    markers.forEach((m) => m.remove());
-    markers = [];
     leafletMap.fitBounds(countyLayer.getBounds(), { padding: [24, 24] });
-    toast('County boundaries loaded');
   } catch (e) {
-    console.warn('County boundary layer unavailable; showing approximate county markers', e);
-    toast('Boundary service unavailable · approximate markers shown');
+    console.warn('County boundary layer unavailable', e);
+    toast('County boundaries could not be loaded');
   }
 }
 
@@ -142,8 +103,8 @@ document.getElementById('kmlFile').onchange = async (e) => {
         lyr.on('click', () => {
           document.getElementById('focus-name').textContent = name;
           document.getElementById('focus-badge').textContent = 'KML FEATURE';
-          document.getElementById('suggestion').textContent =
-            'Boundary loaded from ' + f.name + '. Climate indicators remain synthetic demo values.';
+          document.getElementById('focus-note').textContent =
+            'Shape loaded from ' + f.name + '. No climate data is connected for it.';
           toast(name + ' selected from KML');
         });
       },
@@ -156,28 +117,15 @@ document.getElementById('kmlFile').onchange = async (e) => {
   e.target.value = '';
 };
 
-// SYNTHETIC: every value below is derived from the list index or the hardcoded risk class.
-function choose(n, r, i) {
-  selected = n;
+function choose(name) {
+  selected = name;
   const selectedPrompt = document.querySelector('[data-action="selected"]');
-  if (selectedPrompt) selectedPrompt.textContent = 'Explain ' + n + ' outlook';
-  draw();
-  if (geo[n]) leafletMap.panTo(geo[n]);
-  const delta = 8 + ((i * 7) % 29);
-  const conf = 61 + ((i * 11) % 34);
-  document.getElementById('focus-name').textContent = n;
-  document.getElementById('focus-rain').textContent = '−' + delta + '%';
-  document.getElementById('focus-badge').textContent =
-    r === 'dry' ? 'DRY SPELL WATCH' : r === 'mid' ? 'SEASONAL WATCH' : 'LOWER RISK';
-  document.getElementById('confidence').textContent = conf + '%';
-  document.getElementById('confidence-bar').style.width = conf + '%';
-  document.getElementById('heat').textContent = r === 'dry' ? 'High' : 'Moderate';
-  document.getElementById('heat-bar').style.width = (r === 'dry' ? 76 : r === 'mid' ? 55 : 33) + '%';
-  document.getElementById('suggestion').textContent =
-    r === 'dry'
-      ? 'Consider staggered planting after the next confirmed rainfall. Check local forecast before sowing.'
-      : 'Review local forecast and soil moisture before planting; sample conditions appear comparatively favorable.';
-  toast(n + ' selected · synthetic sample');
+  if (selectedPrompt) selectedPrompt.textContent = 'What data is there for ' + name + '?';
+  document.getElementById('focus-name').textContent = name;
+  document.getElementById('focus-badge').textContent = 'NO DATA YET';
+  document.getElementById('focus-note').textContent =
+    'Rainfall, soil and forecast indicators for ' + name + ' are not connected yet, so no values or recommendations are shown.';
+  toast(name + ' selected');
 }
 
 function toast(t) {
@@ -187,24 +135,64 @@ function toast(t) {
   setTimeout(() => e.classList.remove('show'), 1500);
 }
 
-// SYNTHETIC: heat and soil layers are index-modulo patterns, not data.
-document.getElementById('layer').onchange = (e) => {
-  const v = e.target.value;
-  activeLayer = v;
-  toast('Showing ' + (v === 'rain' ? 'rainfall outlook' : v === 'heat' ? 'heat stress' : 'soil moisture') + ' · synthetic layer');
-  markers.forEach((m, i) => {
-    const r =
-      v === 'rain'
-        ? counties[i][3]
-        : v === 'heat'
-          ? i % 4 === 0 ? 'dry' : i % 3 === 0 ? 'mid' : 'low'
-          : i % 5 === 0 ? 'dry' : i % 3 === 0 ? 'mid' : 'low';
-    m.setStyle({ fillColor: counties[i][0] === selected ? '#285c43' : riskColor(r) });
+// Chat: a county named in the message moves the map to it before asking.
+function countyMentioned(message) {
+  const text = normalizeCountyName(message);
+  const hits = counties.filter((name) => {
+    const normalized = normalizeCountyName(name);
+    return new RegExp('(?:^|[^a-z])' + normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|[^a-z])').test(text);
   });
-};
+  return hits.length === 1 ? hits[0] : null;
+}
+function focusCounty(name) {
+  choose(name);
+  const shape = boundaryLayers.find((layer) => normalizeCountyName(layer.getTooltip()?.getContent()) === normalizeCountyName(name));
+  if (shape) {
+    selectBoundary(shape);
+    leafletMap.flyToBounds(shape.getBounds(), { padding: [25, 25], duration: 0.8 });
+  }
+}
+
+function workflowRow(label, value) {
+  const row = document.createElement('div');
+  row.className = 'workflow-row';
+  const title = document.createElement('span');
+  title.className = 'workflow-label';
+  title.textContent = label;
+  const detail = document.createElement('span');
+  detail.className = 'workflow-value';
+  detail.textContent = value;
+  row.append(title, detail);
+  return row;
+}
+function appendWorkflowCard(message, data) {
+  if (!data.region && !data.insight && !data.actionItems) return;
+  const card = document.createElement('div');
+  card.className = 'workflow-card';
+  if (data.region?.name) {
+    const region = document.createElement('div');
+    region.className = 'workflow-region';
+    const label = document.createElement('span');
+    label.textContent = 'Selected region · ' + data.region.name;
+    const focus = document.createElement('button');
+    focus.className = 'workflow-focus';
+    focus.type = 'button';
+    focus.textContent = 'Focus map';
+    focus.onclick = () => focusCounty(data.region.name);
+    region.append(label, focus);
+    card.append(region);
+  }
+  if (data.insight) card.append(workflowRow(data.insight.label || 'Data', data.insight.value || 'Not available'));
+  const source = (data.sources || []).map((item) => [item.name, item.type, item.period].filter(Boolean).join(' · ')).join(' | ');
+  card.append(workflowRow('Data source', source || 'None connected yet'));
+  for (const item of data.actionItems || []) card.append(workflowRow(item.label || 'Next step', item.detail || ''));
+  message.append(card);
+}
 
 async function answer(q) {
   if (chatSending) return;
+  const mentioned = countyMentioned(q);
+  if (mentioned) focusCounty(mentioned);
   chatSending = true;
   const m = document.getElementById('messages');
   const u = document.createElement('div');
@@ -213,26 +201,16 @@ async function answer(q) {
   m.appendChild(u);
   const pending = document.createElement('div');
   pending.className = 'msg bot';
-  pending.textContent = 'Checking the selected indicators…';
+  pending.textContent = 'Checking what data is available…';
   m.appendChild(pending);
   const sendButton = document.getElementById('send');
   sendButton.disabled = true;
   m.scrollTop = m.scrollHeight;
-  const rainfallText = document.getElementById('focus-rain').textContent;
-  const rainfallNumber = Number(rainfallText.replace('%', '').replace('−', '-'));
-  const context = {
-    county: selected,
-    layer: activeLayer,
-    rainfallAnomaly: Number.isFinite(rainfallNumber) ? rainfallNumber : null,
-    riskCategory: document.getElementById('focus-badge').textContent.toLowerCase().replaceAll(' ', ' '),
-    heatRisk: document.getElementById('heat').textContent.toLowerCase(),
-    confidence: Number.parseInt(document.getElementById('confidence').textContent, 10),
-  };
   try {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ message: q, county: selected, context, history: chatHistory.slice(-8) }),
+      body: JSON.stringify({ message: q, county: selected, history: chatHistory.slice(-8) }),
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.error || 'Chat request failed');
@@ -244,11 +222,13 @@ async function answer(q) {
     const text = document.createElement('span');
     text.textContent = data.reply;
     pending.appendChild(text);
-    const meta = document.createElement('div');
-    meta.className = 'recmeta';
-    const sourceLabel = (data.sources || []).map((x) => x.name + ' · ' + x.type).join(' | ');
-    meta.textContent = (data.fallback ? 'Provider unavailable; using mock reply · ' : '') + (sourceLabel || 'Synthetic demo context');
-    pending.appendChild(meta);
+    if (data.fallback) {
+      const meta = document.createElement('div');
+      meta.className = 'recmeta';
+      meta.textContent = 'AI provider unavailable; canned reply';
+      pending.appendChild(meta);
+    }
+    appendWorkflowCard(pending, data);
     chatHistory.push({ role: 'user', content: q }, { role: 'assistant', content: data.reply });
     chatHistory = chatHistory.slice(-8);
   } catch (e) {
@@ -277,7 +257,13 @@ document.getElementById('prompt').onkeydown = (e) => {
 document.querySelectorAll('.quick button').forEach(
   (b) =>
     (b.onclick = () =>
-      answer(b.dataset.action === 'selected' ? `Explain the ${activeLayer} outlook for ${selected}.` : b.dataset.q)),
+      answer(
+        b.dataset.action === 'selected'
+          ? selected
+            ? `What data is available for ${selected}?`
+            : 'What data is available?'
+          : b.dataset.q,
+      )),
 );
 
 loadCountyBoundaries();
@@ -303,107 +289,3 @@ document.addEventListener('keydown', (e) => {
     openChat.setAttribute('aria-expanded', 'false');
   }
 });
-
-// Chat actions use the same selected county and boundary layer as map clicks.
-const answerWithSelectedRegion = answer;
-function countyMentioned(message) {
-  const text = normalizeCountyName(message);
-  const hits = counties
-    .map((row) => row[0])
-    .filter((name) => {
-      const normalized = normalizeCountyName(name);
-      return new RegExp('(?:^|[^a-z])' + normalized.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?:$|[^a-z])').test(text);
-    });
-  return hits.length === 1 ? hits[0] : null;
-}
-function focusCountyFromChat(name) {
-  const index = Math.max(0, countyIndexFor(name));
-  choose(name, riskFor(name), index);
-  const shape = boundaryLayers.find(
-    (layer) => normalizeCountyName(layer.getTooltip()?.getContent()) === normalizeCountyName(name),
-  );
-  if (shape) {
-    selectedBoundary = shape;
-    boundaryLayers.forEach((layer) => {
-      const active = layer === shape;
-      layer.getElement()?.classList.toggle('is-selected', active);
-      layer.setStyle(boundaryStyle(active));
-    });
-    leafletMap.flyToBounds(shape.getBounds(), { padding: [25, 25], duration: 0.8 });
-  }
-}
-function workflowRow(label, value) {
-  const row = document.createElement('div');
-  row.className = 'workflow-row';
-  const title = document.createElement('span');
-  title.className = 'workflow-label';
-  title.textContent = label;
-  const detail = document.createElement('span');
-  detail.className = 'workflow-value';
-  detail.textContent = value;
-  row.append(title, detail);
-  return row;
-}
-
-// Adds the displayed suggested action to every /api/chat request and keeps the
-// parsed response so the workflow card can be drawn after the reply renders.
-const fetchBeforeChatContext = window.fetch.bind(window);
-let latestChatWorkflow = null;
-window.fetch = async function (input, init = {}) {
-  const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
-  if (!url.endsWith('/api/chat') || typeof init.body !== 'string') return fetchBeforeChatContext(input, init);
-  let payload;
-  try {
-    payload = JSON.parse(init.body);
-  } catch {
-    return fetchBeforeChatContext(input, init);
-  }
-  payload.context = { ...(payload.context || {}), suggestedAction: document.getElementById('suggestion').textContent };
-  const response = await fetchBeforeChatContext(input, { ...init, body: JSON.stringify(payload) });
-  const responseJson = response.json.bind(response);
-  response.json = async () => {
-    latestChatWorkflow = await responseJson();
-    return latestChatWorkflow;
-  };
-  return response;
-};
-
-function appendWorkflowCard(message, data) {
-  if (!data.region && !data.insight && !data.sources && !data.actionItems) return;
-  const card = document.createElement('div');
-  card.className = 'workflow-card';
-  const region = document.createElement('div');
-  region.className = 'workflow-region';
-  const label = document.createElement('span');
-  label.textContent = 'Selected region · ' + (data.region?.name || selected);
-  const focus = document.createElement('button');
-  focus.className = 'workflow-focus';
-  focus.type = 'button';
-  focus.textContent = 'Focus map';
-  focus.onclick = () => focusCountyFromChat(data.region?.name || selected);
-  region.append(label, focus);
-  card.append(region);
-  if (data.insight) card.append(workflowRow(data.insight.label || 'Signal', data.insight.value || 'No value available'));
-  for (const item of data.insight?.evidence || []) card.append(workflowRow(item.label || 'Evidence', item.value || 'Not available'));
-  const source = (data.sources || []).map((item) => [item.name, item.type, item.period].filter(Boolean).join(' · ')).join(' | ');
-  if (source) card.append(workflowRow('Data source', source));
-  for (const item of data.actionItems || []) {
-    card.append(workflowRow(item.label || 'Next step', item.detail || ''));
-  }
-  if (data.region?.type === 'county') {
-    const note = document.createElement('div');
-    note.className = 'workflow-note';
-    note.textContent = 'County-level sample signal · not live KADIC/KIAMIS data or a verified forecast.';
-    card.append(note);
-  }
-  message.append(card);
-}
-
-answer = async function (q) {
-  const county = countyMentioned(q);
-  if (county) focusCountyFromChat(county);
-  await answerWithSelectedRegion(q);
-  const botMessages = document.querySelectorAll('#messages .msg.bot');
-  const lastMessage = botMessages[botMessages.length - 1];
-  if (lastMessage && latestChatWorkflow && !latestChatWorkflow.error) appendWorkflowCard(lastMessage, latestChatWorkflow);
-};

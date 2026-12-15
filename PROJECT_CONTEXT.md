@@ -6,7 +6,7 @@ This document carries the shared project brief and data caveats forward for team
 
 Shamba Signal is being explored for the Norrsken Fixathon Food & Climate track. The track focuses on how changing rainfall patterns, rising temperatures, and extreme weather disrupt agriculture and food systems. The goal is a one-day-scoped prototype that turns data into a clear decision for a farmer, county officer, NGO, or agribusiness.
 
-The initial concept is a climate-aware planting decision: present local conditions, explain a risk signal, and suggest a next action. The current UI is a mock and does not yet produce a validated farming recommendation.
+The initial concept is a climate-aware planting decision: present local conditions, explain a risk signal, and suggest a next action. The current UI does not yet produce a farming recommendation; real data sources are being connected.
 
 ## Shared KADIC/KIAMIS context
 
@@ -26,7 +26,7 @@ The brief highlights rising global food insecurity, smallholder farmers' exposur
 Every dataset and UI value must be identified as one of:
 
 1. **Public data:** Cite the exact publisher/source, dataset or endpoint, license, retrieval date, period covered, geographic resolution, and any transformations. “Public” does not mean validated for a specific farm decision.
-2. **Synthetic/mock data:** Label plainly in the interface, documentation, and demo narrative. Do not present it as measured, forecast, official, or KADIC data.
+2. **Synthetic/mock data: not used.** The team decided (15 December 2026) to show no synthetic or placeholder values anywhere. Where real data is missing, the interface says so instead of showing a stand-in value.
 3. **Assumed KADIC-style schema:** A proposed field model based on the shared context. Label it as an assumption; do not imply that KADIC actually exposes that field or that the team has permission to access it.
 4. **User-provided authorized data:** Record who supplied it, permitted uses, consent/privacy constraints, and whether it can be shared or committed. Do not commit personal farmer data or credentials.
 
@@ -38,10 +38,10 @@ The repository currently contains a static frontend and a small Node.js server:
 
 - Leaflet map with OpenStreetMap basemap centered on Kenya.
 - County polygons come from the DebunkTech Kenya map TopoJSON (MIT), pinned to commit `ec410d6` and vendored in `data/boundaries/`; approximate county markers remain as fallback. This boundary source is not KADIC data.
-- Synthetic rainfall, heat, soil-moisture, risk, confidence, and planting-action values.
+- No climate, soil or forecast values yet: the layer selector is disabled and the county panel shows a “No data yet” state.
 - County summary cards and a chat panel connected to the local `/api/chat` endpoint. With `AI_API_KEY`, the server supports OpenAI-compatible Chat Completions (`AI_PROVIDER=openai-compatible`) or Anthropic Claude Messages (`AI_PROVIDER=anthropic`); without credentials it returns clearly labeled canned mock replies.
-- The backend prompt tells the model that climate indicators are synthetic, KADIC is not connected, and advice must not be represented as verified agronomic guidance. Provider errors fall back to mock responses.
-- Chat requests include the selected county, active map layer, displayed sample indicators, and the latest four user/assistant turns. Responses label the synthetic sample context; provider failures are identified when falling back to mock responses.
+- The backend prompt tells the model that no climate data is connected and forbids stating or estimating any values, claiming KADIC access, or presenting output as verified agronomic guidance. Provider errors fall back to a labelled canned reply.
+- Chat requests include the selected county (if any) and the latest user/assistant turns.
 - KML upload control for rendering additional user-supplied KML features.
 
 Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` to `.env` to configure an AI provider; `.env` is gitignored. External network access is required for OSM tiles, Leaflet/TopoJSON libraries loaded through CDNs, and any configured hosted model API. County polygons use subtle hover emphasis and persistent selected styling; clicking a county zooms to that geography and updates the county panel. See `DASHBOARD_UX_NOTES.md` for research references and applied patterns. The prototype is for demonstration, not operational agricultural advice.
@@ -60,7 +60,7 @@ Run the combined frontend/API with `npm start` (Node 18+). Copy `.env.example` t
 
 - Coarse county averages can mislead at farm scale because rainfall, soil, elevation, irrigation, and microclimates vary locally.
 - Forecast uncertainty and missing or outdated observations can create false confidence.
-- Synthetic examples may be mistaken for real measurements unless labels remain visible.
+- Missing data must stay visibly missing; a stand-in value could be mistaken for a measurement.
 - Farmer-level location, identity, production, and household data can expose people to privacy and misuse risks; use data minimization, authorization, consent, and safeguards.
 - Recommendations can be inaccessible or impractical due to language, connectivity, inputs, labor, cash, or local practices.
 - A technically plausible score is not validated agronomic guidance; involve local agricultural experts and users before making real recommendations.
