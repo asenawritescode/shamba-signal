@@ -28,15 +28,27 @@ async function chat(payload) {
   if (!message || message.length > 2000) return {error:'Enter a message under 2,000 characters.'};
   const county = counties.includes(payload.county) ? payload.county : 'Makueni';
   const system = `You are Shamba Signal, a cautious climate decision-support demo for Kenyan agriculture. Give concise, practical explanations. Current UI context: selected county=${county}; all displayed climate indicators are synthetic mock values, not live KADIC/KIAMIS or forecast data. Never claim dashboard access, invent observed facts, or present output as verified agronomic advice. Explain data limitations and suggest local validation. If asked about risk, make clear that demo values are synthetic.`;
-  const endpoint = process.env.AI_BASE_URL || 'https://api.openai.com/v1/chat/completions';
+  const provider = (process.env.AI_PROVIDER || 'openai-compatible').toLowerCase();
   if (process.env.AI_API_KEY) {
     try {
-      const response = await fetch(endpoint, {method:'POST',headers:{'content-type':'application/json','authorization':`Bearer ${process.env.AI_API_KEY}`},body:JSON.stringify({model:process.env.AI_MODEL||'gpt-4o-mini',messages:[{role:'system',content:system},{role:'user',content:message}],temperature:0.3,max_tokens:350}),signal:AbortSignal.timeout(25000)});
+      let endpoint, headers, request;
+      if (provider === 'anthropic' || provider === 'claude') {
+        endpoint = process.env.AI_BASE_URL || 'https://api.anthropic.com/v1/messages';
+        headers = {'content-type':'application/json','x-api-key':process.env.AI_API_KEY,'anthropic-version':'2023-06-01'};
+        request = {model:process.env.AI_MODEL||'claude-sonnet-4-6',system,max_tokens:400,messages:[{role:'user',content:message}]};
+      } else {
+        endpoint = process.env.AI_BASE_URL || 'https://api.openai.com/v1/chat/completions';
+        headers = {'content-type':'application/json','authorization':`Bearer ${process.env.AI_API_KEY}`};
+        request = {model:process.env.AI_MODEL||'gpt-4o-mini',messages:[{role:'system',content:system},{role:'user',content:message}],temperature:0.3,max_tokens:350};
+      }
+      const response = await fetch(endpoint, {method:'POST',headers,body:JSON.stringify(request),signal:AbortSignal.timeout(25000)});
       if (!response.ok) throw new Error(`AI provider returned ${response.status}`);
       const data=await response.json();
-      const reply=data.choices?.[0]?.message?.content;
+      const reply=provider==='anthropic'||provider==='claude'
+        ? data.content?.filter(part=>part.type==='text').map(part=>part.text).join('\n')
+        : data.choices?.[0]?.message?.content;
       if (!reply) throw new Error('AI provider returned an empty response');
-      return {reply,mode:'ai'};
+      return {reply,mode:provider==='anthropic'||provider==='claude'?'claude':'ai'};
     } catch (err) { console.error('AI workflow fallback:',err.message); return {reply:mockReply(message,county)+' (AI provider unavailable; mock response.)',mode:'mock'}; }
   }
   return {reply:mockReply(message,county),mode:'mock'};
@@ -52,4 +64,4 @@ const server=http.createServer(async (req,res)=>{
   try { const data=await readFile(file); const types={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.kml':'application/vnd.google-earth.kml+xml'}; res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'}); res.end(req.method==='HEAD'?undefined:data); }
   catch { json(res,404,{error:'Not found'}); }
 });
-server.listen(port,'0.0.0.0',()=>console.log(`Shamba Signal running at http://localhost:${port} (chat: ${process.env.AI_API_KEY?'AI':'mock'})`));
+  server.listen(port,'0.0.0.0',()=>console.log(`Shamba Signal running at http://localhost:${port} (chat: ${process.env.AI_API_KEY?(process.env.AI_PROVIDER||'openai-compatible'):'mock'})`));

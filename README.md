@@ -16,7 +16,7 @@ Open [http://localhost:8000](http://localhost:8000). Set `PORT` to use another p
 
 ### Enable the AI chat workflow
 
-Without credentials, chat uses a local mock workflow and labels replies accordingly. To connect an OpenAI-compatible chat completion API, copy `.env.example` to `.env` and set `AI_API_KEY` and `AI_MODEL`. `AI_BASE_URL` is optional and defaults to OpenAI's Chat Completions endpoint. Keep `.env` private; it is ignored by Git. If the provider is unavailable, the server falls back to mock replies.
+Without credentials, chat uses a local mock workflow and labels replies accordingly. To connect an OpenAI-compatible chat completion API, set `AI_PROVIDER=openai-compatible`; for Claude, set `AI_PROVIDER=anthropic`. In either case, copy `.env.example` to `.env` and configure `AI_API_KEY` and `AI_MODEL`. Claude defaults to `claude-sonnet-4-6` and Anthropic's Messages API; OpenAI-compatible defaults to `gpt-4o-mini` and Chat Completions. `AI_BASE_URL` can override the provider endpoint. Keep `.env` private; it is ignored by Git. If the provider is unavailable, the server falls back to mock replies.
 
 The backend passes a short safety and data-context instruction with the selected county and user message. It tells the assistant that map indicators are synthetic and forbids claiming KADIC access or presenting answers as verified agronomic advice. This is a prototype workflow, not a validated advisory service.
 

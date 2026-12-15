@@ -39,7 +39,7 @@ The repository currently contains a static frontend and a small Node.js server:
 - Leaflet map with OpenStreetMap basemap centered on Kenya.
 - Selectable county point markers at approximate locations; they are not county boundary polygons.
 - Synthetic rainfall, heat, soil-moisture, risk, confidence, and planting-action values.
-- County summary cards and a chat panel connected to the local `/api/chat` endpoint. If `AI_API_KEY` is configured, the server calls an OpenAI-compatible chat-completions API; otherwise it returns clearly labeled canned mock replies.
+- County summary cards and a chat panel connected to the local `/api/chat` endpoint. With `AI_API_KEY`, the server supports OpenAI-compatible Chat Completions (`AI_PROVIDER=openai-compatible`) or Anthropic Claude Messages (`AI_PROVIDER=anthropic`); without credentials it returns clearly labeled canned mock replies.
 - The backend prompt tells the model that climate indicators are synthetic, KADIC is not connected, and advice must not be represented as verified agronomic guidance. Provider errors fall back to mock responses.
 - KML upload control intended to render user-supplied KML features on the map. No Kenya county KML is bundled, and boundary provenance must be recorded if one is added.
 
