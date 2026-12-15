@@ -22,7 +22,7 @@ The backend passes a short safety and data-context instruction with the selected
 
 ## What is in the demo
 
-- Interactive OpenStreetMap view centered on Kenya, with prebuilt county polygon boundaries, hover lift, and a persistent selected-region state. Clicking a region zooms to it and updates the county panel and ward chart scope. Approximate markers remain as a fallback if the boundary service is unavailable.
+- Interactive OpenStreetMap view centered on Kenya, with prebuilt county polygon boundaries, hover lift, and a persistent selected-region state. Clicking a region zooms to it and updates the county panel and ward chart scope. Risk-tier fills use synthetic demo categories; approximate markers remain only as a fallback if the boundary service is unavailable.
 - Sample rainfall, heat-stress, and soil-moisture display layers.
 - County summary panel with a sample risk signal and suggested action.
 - Chat UI connected to the local `/api/chat` workflow, with example questions.
