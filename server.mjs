@@ -21,17 +21,28 @@ const counties = ['Turkana','Marsabit','Mandera','Wajir','West Pokot','Samburu',
 
 function json(res, code, value) { res.writeHead(code, {'content-type':'application/json; charset=utf-8','cache-control':'no-store'}); res.end(JSON.stringify(value)); }
 async function body(req) { let s=''; for await (const chunk of req) { s+=chunk; if(s.length>20000) throw new Error('Request too large'); } return JSON.parse(s || '{}'); }
-function mockReply(message, county='Makueni') {
+function mockReply(message, county='Makueni', signal=null) {
   const q = message.toLowerCase();
-  if (/highest|which counties|dry.?spell|risk/.test(q)) return 'The demo highlights Turkana, Mandera, Wajir, Makueni, Garissa, and Tana River for elevated dry-spell concern. These are synthetic examples, not live observations.';
-  if (/explain|rain|outlook|forecast/.test(q)) return 'The map shows synthetic rainfall signals compared with a seasonal reference. County-scale information can miss farm-level soil, elevation, irrigation, and microclimate differences. Check a trusted local forecast before acting.';
+  if (/highest|which counties/.test(q)) return 'The demo highlights Turkana, Mandera, Wajir, Makueni, Garissa, and Tana River for elevated dry-spell concern. These are synthetic examples, not live observations.';
+  if (!signal && /explain|rain|outlook|forecast/.test(q)) return 'The map shows synthetic rainfall signals compared with a seasonal reference. County-scale information can miss farm-level soil, elevation, irrigation, and microclimate differences. Check a trusted local forecast before acting.';
+  if (signal) {
+    const asal = ['Turkana','Marsabit','Mandera','Wajir','Garissa','Tana River','Isiolo','Samburu'].includes(county);
+    const lead = `${county} (synthetic demo signal: rain ${signal.rain_vs_avg_pct}% vs average, ${signal.risk_label}, heat stress ${signal.heat_stress}).`;
+    if (signal.risk === 'dry') return `${lead} ${asal ? 'Plan water pans and pasture use early, and consider selling some livestock before the dry spell deepens.' : 'Hold off planting until rain is confirmed, stagger sowing, and mulch to keep moisture.'} Not agronomic advice; check a trusted local forecast.`;
+    if (signal.risk === 'mid') return `${lead} Watch the forecast, prepare drainage furrows and water storage, and plant in stages. Not agronomic advice.`;
+    return `${lead} Conditions look comparatively favourable in the demo data, but confirm soil moisture and the local forecast before planting. Not agronomic advice.`;
+  }
   return `For ${county}, the prototype suggests checking for locally confirmed rainfall before planting and considering staggered planting to spread weather risk. This is a mock response based on synthetic demo data, not agronomic advice.`;
 }
 async function chat(payload) {
   const message = String(payload.message || '').trim();
   if (!message || message.length > 2000) return {error:'Enter a message under 2,000 characters.'};
   const county = counties.includes(payload.county) ? payload.county : 'Makueni';
-  const system = `You are Shamba Signal, a cautious climate decision-support demo for Kenyan agriculture. Give concise, practical explanations. Current UI context: selected county=${county}; all displayed climate indicators are synthetic mock values, not live KADIC/KIAMIS or forecast data. Never claim dashboard access, invent observed facts, or present output as verified agronomic advice. Explain data limitations and suggest local validation. If asked about risk, make clear that demo values are synthetic.`;
+  const s = payload.signal || {};
+  const risks = {dry:'dry spell watch', mid:'seasonal watch', low:'lower risk'};
+  const signal = risks[s.risk] && Number.isFinite(Number(s.rain_vs_avg_pct)) ? {risk:s.risk, risk_label:risks[s.risk], rain_vs_avg_pct:Math.round(Number(s.rain_vs_avg_pct)), heat_stress:['High','Moderate'].includes(s.heat_stress)?s.heat_stress:'Moderate'} : null;
+  const signalText = signal ? ` Synthetic demo indicators for ${county}: rainfall ${signal.rain_vs_avg_pct}% vs seasonal average, status "${signal.risk_label}", heat stress ${signal.heat_stress}. Tailor advice to this county's conditions (e.g. arid/semi-arid vs highland) and cite these figures only as synthetic demo values.` : '';
+  const system = `You are Shamba Signal, a cautious climate decision-support demo for Kenyan agriculture. Give concise, practical explanations. Current UI context: selected county=${county};${signalText} All displayed climate indicators are synthetic mock values, not live KADIC/KIAMIS or forecast data. Never claim dashboard access, invent observed facts, or present output as verified agronomic advice. Explain data limitations and suggest local validation. If asked about risk, make clear that demo values are synthetic.`;
   const provider = (process.env.AI_PROVIDER || 'openai-compatible').toLowerCase();
   if (process.env.AI_API_KEY) {
     try {
@@ -53,9 +64,9 @@ async function chat(payload) {
         : data.choices?.[0]?.message?.content;
       if (!reply) throw new Error('AI provider returned an empty response');
       return {reply,mode:provider==='anthropic'||provider==='claude'?'claude':'ai'};
-    } catch (err) { console.error('AI workflow fallback:',err.message); return {reply:mockReply(message,county)+' (AI provider unavailable; mock response.)',mode:'mock'}; }
+    } catch (err) { console.error('AI workflow fallback:',err.message); return {reply:mockReply(message,county,signal)+' (AI provider unavailable; mock response.)',mode:'mock'}; }
   }
-  return {reply:mockReply(message,county),mode:'mock'};
+  return {reply:mockReply(message,county,signal),mode:'mock'};
 }
 
 function callerConfig(system, content, maxTokens) {
