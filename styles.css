@@ -343,10 +343,6 @@ body {
   margin-bottom:5px;
 }
 
-.wardrow.chosen {
-  background:#f3f7ef!important;
-}
-
 .feed {
   display:flex;
   gap:8px;

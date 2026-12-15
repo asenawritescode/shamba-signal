@@ -2,7 +2,7 @@
 
 **Shamba Signal** is a one-day hackathon prototype concept for turning climate information into practical agricultural decisions in Kenya. Its current demo presents a Kenya map, county-level sample climate indicators, suggested actions, and a chat-style assistant.
 
-> **Prototype data notice:** Climate indicators are synthetic, not live KADIC/KIAMIS data or verified forecasts. County boundaries are loaded from an openly accessible TopoJSON dataset; illustrative marker points remain as fallback. The chart values are transcribed from the user-provided screenshot, while the meaning of “share” is unverified.
+> **Prototype data notice:** Climate indicators are synthetic, not live KADIC/KIAMIS data or verified forecasts. County boundaries come from a third-party TopoJSON file bundled with the app; illustrative marker points remain as fallback.
 
 ## Run locally
 
@@ -27,9 +27,8 @@ The backend passes a short safety and data-context instruction with the selected
 - County summary panel with a sample risk signal and suggested action.
 - Chat UI connected to the local `/api/chat` workflow, with example questions.
 - Optional KML file upload to display additional KML features on the map.
-- Interactive Baringo ward-share ranking transcribed from the supplied screenshot; selecting a bar focuses the map. Other counties show a no-data state until sourced ward metrics are available. The metric definition is unverified.
 
-The county polygon layer is fetched from the [DebunkTech Kenya map dataset](https://github.com/DebunkTech/kenya-map) through jsDelivr at runtime. The ward chart values come from the user-provided screenshot, not a live dashboard connection; the underlying meaning of “share” is unknown. Climate indicators remain synthetic.
+The county polygon layer is the [DebunkTech Kenya map dataset](https://github.com/DebunkTech/kenya-map), pinned at commit `ec410d6`, MIT licence, vendored in `data/boundaries/` (provenance in `counties.source.json`). Climate indicators remain synthetic.
 
 ## Project context
 
@@ -40,19 +39,19 @@ See [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for the shared Fixathon brief, data
 - **KADIC/KIAMIS:** No direct dashboard access or live data is used by this prototype. The dashboard is authorization-restricted.
 - **County indicators:** Synthetic demo values created for interface demonstration.
 - **Map tiles:** © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
-- **County polygons:** [DebunkTech/kenya-map](https://github.com/DebunkTech/kenya-map), loaded from its county TopoJSON; check the upstream source/license before production use.
+- **County polygons:** [DebunkTech/kenya-map](https://github.com/DebunkTech/kenya-map), pinned at commit `ec410d6`, MIT licence, vendored in `data/boundaries/` (provenance in `counties.source.json`). Not an official KNBS/IEBC release.
 - **Libraries:** Leaflet and togeojson are loaded from public CDNs.
 
 Before using real data, document the source, license, date range, geographic resolution, and any transformation. Obtain authorization and appropriate consent for nonpublic or farmer-level data.
 
 ## Current scope and limitations
 
-This is a hackathon prototype, not a production decision service. It has no live weather feed, verified climate observations, user accounts, persistence, or agronomic validation. The county boundary layer is loaded from a third-party hosted file. County-level information can hide important farm-level differences. Treat any recommendations as interface examples only.
+This is a hackathon prototype, not a production decision service. It has no live weather feed, verified climate observations, user accounts, persistence, or agronomic validation. The county boundary layer is a third-party file, not an official release. County-level information can hide important farm-level differences. Treat any recommendations as interface examples only.
 
 ## Suggested next steps
 
 1. Agree on a single target user, county, crop, and decision for the Fixathon demo.
 2. Select a suitable public weather source and record its coverage and license, or retain clearly labeled synthetic data.
-3. Pin and verify the county boundary dataset source, version, and license; consider bundling the boundary file for dependable demos.
+3. Verify the bundled county boundary file against an official source before production use.
 4. Replace canned responses with transparent, source-grounded decision logic and show dates and uncertainty.
 5. Validate recommendations with local agricultural experts and intended users before presenting them as actionable advice.

@@ -38,9 +38,19 @@ function draw() {
 }
 draw();
 
+// Boundary names are matched to data/counties.json ignoring case, spacing and punctuation.
+const normName = (s) => String(s).toLowerCase().normalize('NFKD').replace(/[^a-z]/g, '');
+const boundaryAliases = { elegeyomarakwet: 'Elgeyo-Marakwet' }; // upstream spelling
+function countyIndexFor(boundaryName) {
+  const key = normName(boundaryName);
+  const canonical = boundaryAliases[key];
+  return counties.findIndex(([n]) => (canonical ? n === canonical : normName(n) === key));
+}
+
+// Vendored, pinned copy; provenance in data/boundaries/counties.source.json.
 async function loadCountyBoundaries() {
   try {
-    const res = await fetch('https://cdn.jsdelivr.net/gh/DebunkTech/kenya-map@main/data/counties.topojson');
+    const res = await fetch('data/boundaries/counties.topojson');
     if (!res.ok) throw Error('boundary fetch failed');
     const topo = await res.json();
     const object = topo.objects[Object.keys(topo.objects)[0]];
@@ -48,16 +58,12 @@ async function loadCountyBoundaries() {
     L.geoJSON(geojson, {
       style: { color: '#668b75', weight: 1, fillColor: '#bdd9ca', fillOpacity: 0.2 },
       onEachFeature: (feature, layer) => {
-        const props = feature.properties || {};
-        const name = props.name || props.NAME || props.COUNTY_NAM || props.county || props.county_name || '';
-        layer.bindTooltip(name || 'Kenya county');
+        const i = countyIndexFor(feature.properties?.name || '');
+        const name = i >= 0 ? counties[i][0] : feature.properties?.name || 'Kenya county';
+        layer.bindTooltip(name);
         layer.on('click', () => {
-          if (name)
-            choose(
-              name[0] + name.slice(1).toLowerCase(),
-              'mid',
-              Math.max(0, counties.findIndex((c) => c[0].toLowerCase() === name.toLowerCase())),
-            );
+          if (i >= 0) choose(counties[i][0], counties[i][1], i);
+          else console.warn('Boundary feature has no matching county in data/counties.json:', name);
           leafletMap.fitBounds(layer.getBounds(), { padding: [25, 25] });
         });
       },
@@ -104,7 +110,6 @@ document.getElementById('kmlFile').onchange = async (e) => {
 function choose(n, r, i) {
   selected = n;
   draw();
-  renderWardChart();
   if (geo[n]) leafletMap.panTo(geo[n]);
   const delta = 8 + ((i * 7) % 29);
   const conf = 61 + ((i * 11) % 34);
@@ -202,41 +207,4 @@ document.getElementById('prompt').onkeydown = (e) => {
 };
 document.querySelectorAll('.quick button').forEach((b) => (b.onclick = () => answer(b.dataset.q)));
 
-// Values transcribed from a user-provided screenshot; "share" definition unverified.
-const wardData = [
-  ['Mogotio', 5.67], ['Marigat', 5.52], ['Barwessa', 5.06], ['Lembus', 4.81], ['Mochongoi', 4.68],
-  ['Kabarnet', 4.47], ['Mumberes Maji Mazuri', 4.39], ['Lembus Kwen', 4.24], ['Emining', 4.04],
-  ['Saimoi Kipsaraman', 3.91], ['Ewalel Chapchap', 3.91], ['Kisanana', 3.82], ['Saimo Soi', 3.79],
-  ['Kabartonjo', 3.62], ['Tenges', 3.56],
-];
-let activeWard = '';
-
-function renderWardChart() {
-  const box = document.getElementById('ward-chart');
-  if (selected !== 'Baringo') {
-    box.innerHTML =
-      '<div style="font-size:9px;color:#829087;padding:10px 0">No ward-share values supplied for ' +
-      selected +
-      '. Load a sourced dataset before comparing wards.</div>';
-    return;
-  }
-  box.innerHTML = wardData
-    .map(
-      ([n, v], i) =>
-        `<button class="wardrow ${activeWard === n ? 'chosen' : ''}" data-ward="${n}" style="width:100%;display:grid;grid-template-columns:18px minmax(0,1fr) 42px;gap:5px;align-items:center;text-align:left;background:white;border:0;border-top:1px solid #edf0e9;padding:6px 2px;cursor:pointer;color:#294234;font:9px 'DM Sans'"><span style="color:#89958c">${i + 1}</span><span><b>${n}</b><i style="display:block;height:3px;background:#e6eee7;margin-top:4px"><i style="display:block;width:${(v / 5.67) * 100}%;height:3px;background:${activeWard === n ? '#d58743' : '#16835b'}"></i></i></span><span style="text-align:right;color:#718078">${v.toFixed(2)}%</span></button>`,
-    )
-    .join('');
-  box.querySelectorAll('[data-ward]').forEach(
-    (el) =>
-      (el.onclick = () => {
-        activeWard = el.dataset.ward;
-        renderWardChart();
-        leafletMap.setView([-0.45, 35.95], 9);
-        toast(activeWard + ' selected · ward point approximate');
-      }),
-  );
-}
-
-renderWardChart();
-draw();
 loadCountyBoundaries();

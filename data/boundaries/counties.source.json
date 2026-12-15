@@ -1,0 +1,17 @@
+{
+  "file": "data/boundaries/counties.topojson",
+  "kind": "REAL (third-party boundary geometry)",
+  "publisher": "Debunk Media (DebunkTech/kenya-map on GitHub)",
+  "upstream_url": "https://github.com/DebunkTech/kenya-map/blob/ec410d6f6341a6e004c619dc04a80761700ba5e6/data/counties.topojson",
+  "pinned_commit": "ec410d6f6341a6e004c619dc04a80761700ba5e6",
+  "commit_date": "2026-11-23",
+  "retrieved": "2026-12-15",
+  "license": "MIT",
+  "features": 47,
+  "properties": ["code", "name"],
+  "notes": [
+    "Not an official KNBS/IEBC boundary release; accuracy not independently verified.",
+    "Upstream spells one county 'Elegeyo-Marakwet'; app.js maps it to 'Elgeyo-Marakwet' from data/counties.json.",
+    "Vendored (not fetched at runtime) so the map works offline and cannot change without a commit."
+  ]
+}
