@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "sources": [
+    {
+      "id": "worldveg-vegetables-2024",
+      "title": "Agroecological vegetable production: A field manual for Kenya",
+      "authors": "Nancy Rapando, Lukas Pawera, Martin Barare, Carolyne Wangungu, Srinivasan Ramasamy",
+      "publisher": "World Vegetable Center",
+      "year": 2024,
+      "citation": "Rapando N, Pawera L, Barare M, Wangungu C, Ramasamy S. 2024. Agroecological vegetable production: A field manual for Kenya. World Vegetable Center.",
+      "url": "https://worldveg.org/wp-content/uploads/2024/06/24-1077_Agroecology-Kenya_compressed-82.pdf",
+      "license": "CC BY-SA 3.0",
+      "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+      "reuse": "ShareAlike; attribution required.",
+      "file": "documents/worldveg-vegetable-manual-kenya-2024.pdf",
+      "domains": ["vegetables", "soil", "water", "agroecology", "pest management", "seedlings", "harvest"]
+    },
+    {
+      "id": "aiccra-crmale-2025",
+      "title": "Climate Risk Management in Agricultural and Livestock Extension – Kenya Reference Guide",
+      "authors": "James Hansen et al.",
+      "publisher": "Accelerating Impacts of CGIAR Climate Research for Africa (AICCRA)",
+      "year": 2025,
+      "citation": "Hansen J et al. 2025. Climate Risk Management in Agricultural and Livestock Extension – Kenya Reference Guide. AICCRA.",
+      "url": "https://cgspace.cgiar.org/server/api/core/bitstreams/961a06d2-d738-4be3-bc92-3be7646eab2c/content",
+      "license": "CC BY-NC-SA 4.0 (as stated in the PDF)",
+      "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+      "reuse": "Non-commercial ShareAlike; attribution required. Commercial use is not covered.",
+      "file": "documents/aiccra-crmale-kenya-reference-guide-2025.pdf",
+      "domains": ["climate risk", "crop extension", "livestock extension", "weather information", "advisory communication"]
+    }
+  ],
+  "notIndexed": [
+    {
+      "title": "KALRO Good Agricultural Practices / TIMPs manuals",
+      "url": "https://keep.kalro.org/",
+      "reason": "KALRO TIMPs PDFs state that storing or reproducing the manual requires prior written permission. No machine-readable reuse licence or public API was found."
+    },
+    {
+      "title": "MoALD Agriculture Extension Manual (2025)",
+      "url": "https://fsrp.go.ke/sites/default/files/2025-08/Agriculture%20Extension%20Manual%20v1%20final.pdf",
+      "reason": "Publicly downloadable, but no database or RAG reuse licence was identified."
+    },
+    {
+      "title": "Kenya Meteorological Department county advisories and bulletins",
+      "url": "https://meteo.go.ke/our-products/county-forecasts/",
+      "reason": "Linked as an official live source; no documented API or reuse licence for storing bulletin contents was identified."
+    }
+  ]
+}

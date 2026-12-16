@@ -508,6 +508,11 @@ body {
   border-top:1px solid var(--line);
 }
 
+.language-row { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 4px; }
+.language-row label { color:#526958; font-size:12px; font-weight:700; }
+.language-row select { min-width:160px; max-width:62%; padding:7px 9px; border:1px solid #dce5da; border-radius:8px; background:#fff; color:#294c38; font:12px 'DM Sans'; }
+.language-note { margin:0 0 9px; color:#7d8a80; font-size:10px; line-height:1.4; }
+
 .inputbox {
   border:1px solid #e2e7dd;
   border-radius:11px;
@@ -1295,6 +1300,52 @@ body {
   color:#88958b;
 }
 
+.workflow-sources {
+  display:grid;
+  gap:6px;
+  padding-top:7px;
+  border-top:1px solid #edf0e9;
+}
+
+.workflow-source-list {
+  display:grid;
+  gap:8px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+
+.workflow-source {
+  display:grid;
+  gap:2px;
+  line-height:1.4;
+}
+
+.workflow-source-title {
+  color:#276248;
+  font-weight:700;
+  text-decoration:underline;
+  text-underline-offset:2px;
+}
+
+.workflow-source-meta,
+.workflow-source-citation {
+  color:#728176;
+  font-size:9px;
+  overflow-wrap:anywhere;
+}
+
+.workflow-source-excerpt {
+  margin:3px 0 0;
+  padding:6px 8px;
+  border-left:2px solid #8aaa76;
+  background:#f7f9f4;
+  color:#3d5143;
+  font-size:10px;
+  line-height:1.5;
+  white-space:pre-wrap;
+}
+
 @media(prefers-reduced-motion:reduce) {
   .leaflet-zoom-animated {
     transition:none!important;
@@ -1334,10 +1385,51 @@ body { font-size:16px; }
 .assistant-response strong { color:#294c38; font-weight:700; }
 .assistant-response a { color:#1d6a4b; text-decoration:underline; overflow-wrap:anywhere; }
 .assistant-response code { padding:1px 4px; border-radius:4px; background:#eaf0e7; font-size:.9em; }
+.next-step-paragraph {
+  margin:10px 0 12px;
+  padding:10px 12px;
+  border-left:3px solid #5b9470;
+  border-radius:0 9px 9px 0;
+  background:#eef5ed;
+  color:#294c38;
+  font-size:13px;
+  line-height:1.5;
+}
+.next-step-paragraph strong { color:#244d38; }
+.assistant-table-wrap {
+  max-width:100%;
+  margin:10px 0 13px;
+  overflow-x:auto;
+  border:1px solid #dfe8dc;
+  border-radius:10px;
+  background:#fff;
+  scrollbar-width:thin;
+}
+.assistant-table-wrap table { width:100%; border-collapse:collapse; font-size:12px; line-height:1.4; }
+.assistant-table-wrap th,
+.assistant-table-wrap td { padding:8px 9px; text-align:left; border-bottom:1px solid #edf1eb; white-space:nowrap; }
+.assistant-table-wrap th { background:#f1f5ee; color:#53695a; font-size:10px; font-weight:700; }
+.assistant-table-wrap tbody tr:last-child td { border-bottom:0; }
+.assistant-table-wrap tbody tr:nth-child(even) { background:#fafbf8; }
+.assistant-table-wrap td:first-child { color:#294c38; font-weight:700; }
 .tag { font-size:10px; }
 .quick button { font-size:12px; }
 .inputbox textarea { font-size:14px; }
 .disclaimer { font-size:10px; }
+
+@media(max-width:560px) {
+  .assistant-table-wrap { overflow:visible; border:0; background:transparent; }
+  .assistant-table-wrap table,
+  .assistant-table-wrap tbody { display:block; width:100%; }
+  .assistant-table-wrap thead { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+  .assistant-table-wrap tbody { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:7px; }
+  .assistant-table-wrap tbody tr { display:block; min-width:0; padding:8px 9px; border:1px solid #e2e9df; border-radius:9px; background:#fff; }
+  .assistant-table-wrap tbody tr:nth-child(even) { background:#fff; }
+  .assistant-table-wrap td { display:flex; justify-content:space-between; align-items:baseline; gap:8px; padding:3px 0; border:0; white-space:normal; text-align:right; }
+  .assistant-table-wrap td:before { content:attr(data-label); color:#79877c; font-size:10px; text-align:left; }
+  .assistant-table-wrap td:first-child { display:block; padding-bottom:5px; margin-bottom:3px; border-bottom:1px solid #edf1eb; text-align:left; }
+  .assistant-table-wrap td:first-child:before { content:none; }
+}
 
 .value-chain-section {
   margin-top:26px;

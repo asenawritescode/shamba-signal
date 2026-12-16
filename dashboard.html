@@ -129,6 +129,18 @@
         </div>
       </div>
       <div class="inputwrap">
+        <div class="language-row">
+          <label for="chat-language">Answer language</label>
+          <select id="chat-language">
+            <option value="en">English</option>
+            <option value="sw">Kiswahili</option>
+            <option value="ki">Gĩkũyũ</option>
+            <option value="luo">Dholuo (Luo)</option>
+            <option value="kln">Kalenjin · variety may differ</option>
+            <option value="kam">Kikamba</option>
+          </select>
+        </div>
+        <p class="language-note">Local-language replies use AI and may need checking by a fluent speaker. Without AI, replies stay in English.</p>
         <div class="inputbox">
           <textarea id="prompt" rows="1" placeholder="Ask about a county or climate risk…"></textarea>
           <button class="send" id="send" aria-label="Send">↑</button>

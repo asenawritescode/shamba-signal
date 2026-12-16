@@ -21,6 +21,13 @@ let activeLayer = 'rain';
 let chatHistory = [];
 let chatSending = false;
 
+const chatLanguage = document.getElementById('chat-language');
+const savedChatLanguage = localStorage.getItem('shamba-chat-language');
+if (savedChatLanguage && [...chatLanguage.options].some((option) => option.value === savedChatLanguage)) {
+  chatLanguage.value = savedChatLanguage;
+}
+chatLanguage.addEventListener('change', () => localStorage.setItem('shamba-chat-language', chatLanguage.value));
+
 const valueChainSectors = [
   { title: 'Crops & horticulture', link: 'Rain timing and high temperatures may help frame checks on sowing, transplanting, field access and crop-stage stress.', gaps: 'Crop and planting stage, field rainfall, soil moisture, variety, irrigation and KMD seasonal baseline.', next: 'Check the crop stage and soil at the plot, then confirm timing with the county extension calendar.' },
   { title: 'Livestock & pastoralism', link: 'Rain and heat forecasts can prompt checks on pasture, water-point access, animal shade and watering routines; this forecast cannot measure animal heat stress.', gaps: 'Herd locations and counts, pasture condition, water-point status, breed, age, health and movement routes.', next: 'Confirm water-point and pasture conditions with herders or county livestock officers before moving stock.' },
@@ -318,10 +325,50 @@ function appendInlineMarkdown(parent, source) {
 
 function renderAssistantMarkdown(container, source) {
   const lines = String(source || '').replace(/\r/g, '').split('\n');
+  const splitTableRow = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((cell) => cell.trim());
+  const isTableDivider = (line) => /^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)+\|?$/.test(line.trim());
   let index = 0;
   while (index < lines.length) {
     const line = lines[index].trim();
     if (!line || /^(-{3,}|\*{3,}|_{3,})$/.test(line)) { index++; continue; }
+    // Render Markdown tables as real, labelled tables instead of flattening their
+    // pipes and rows into one hard-to-read paragraph in the chat bubble.
+    if (line.includes('|') && lines[index + 1] && isTableDivider(lines[index + 1])) {
+      const headers = splitTableRow(line);
+      const table = document.createElement('table');
+      const thead = document.createElement('thead');
+      const headerRow = document.createElement('tr');
+      headers.forEach((label) => {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = label;
+        headerRow.append(th);
+      });
+      thead.append(headerRow);
+      table.append(thead);
+      const tbody = document.createElement('tbody');
+      index += 2;
+      while (index < lines.length && lines[index].trim().includes('|')) {
+        const cells = splitTableRow(lines[index]);
+        if (cells.length === headers.length) {
+          const row = document.createElement('tr');
+          cells.forEach((value, cellIndex) => {
+            const td = document.createElement('td');
+            td.dataset.label = headers[cellIndex];
+            td.textContent = value;
+            row.append(td);
+          });
+          tbody.append(row);
+        }
+        index++;
+      }
+      table.append(tbody);
+      const wrap = document.createElement('div');
+      wrap.className = 'assistant-table-wrap';
+      wrap.append(table);
+      container.append(wrap);
+      continue;
+    }
     const heading = line.match(/^#{1,4}\s+(.+)$/);
     if (heading) {
       const h = document.createElement('h4');
@@ -377,9 +424,66 @@ function appendWorkflowCard(message, data) {
   }
   if (data.insight) card.append(workflowRow(data.insight.label || 'Data', data.insight.value || 'Not available'));
   card.append(workflowRow('Spatial scale', 'Seven-day model forecast at an approximate county bounding-box centre; it may fall outside the county polygon and is not a county average.'));
-  const source = (data.sources || []).map((item) => [item.name, item.type, item.period].filter(Boolean).join(' · ')).join(' | ');
-  card.append(workflowRow('Data source', source || 'None connected yet'));
-  for (const item of data.actionItems || []) card.append(workflowRow(item.label || 'Next step', item.detail || ''));
+  const sources = data.sources || [];
+  if (sources.length) {
+    const sourceSection = document.createElement('section');
+    sourceSection.className = 'workflow-sources';
+    const heading = document.createElement('div');
+    heading.className = 'workflow-label';
+    heading.textContent = 'Sources and evidence';
+    const list = document.createElement('ul');
+    list.className = 'workflow-source-list';
+    for (const item of sources) {
+      const entry = document.createElement('li');
+      entry.className = 'workflow-source';
+      const title = document.createElement(item.url ? 'a' : 'span');
+      title.className = 'workflow-source-title';
+      title.textContent = item.name || 'Data source';
+      if (item.url) {
+        try {
+          const url = new URL(item.url);
+          if (['https:', 'http:'].includes(url.protocol)) {
+            title.href = url.href;
+            title.target = '_blank';
+            title.rel = 'noopener noreferrer';
+          } else title.replaceWith(document.createTextNode(item.name || 'Data source'));
+        } catch { title.replaceWith(document.createTextNode(item.name || 'Data source')); }
+      }
+      entry.append(title);
+      const detail = [item.type, item.period].filter(Boolean).join(' · ');
+      if (detail) {
+        const meta = document.createElement('span');
+        meta.className = 'workflow-source-meta';
+        meta.textContent = detail;
+        entry.append(meta);
+      }
+      if (item.citation) {
+        const citation = document.createElement('span');
+        citation.className = 'workflow-source-citation';
+        citation.textContent = item.citation;
+        entry.append(citation);
+      }
+      if (item.excerpt) {
+        const excerpt = document.createElement('blockquote');
+        excerpt.className = 'workflow-source-excerpt';
+        excerpt.textContent = item.excerpt;
+        entry.append(excerpt);
+      }
+      if (item.license) {
+        const license = document.createElement('span');
+        license.className = 'workflow-source-meta';
+        license.textContent = `Reuse: ${item.license}`;
+        entry.append(license);
+      }
+      list.append(entry);
+    }
+    sourceSection.append(heading, list);
+    card.append(sourceSection);
+  } else card.append(workflowRow('Data source', 'None connected yet'));
+  for (const item of data.actionItems || []) {
+    if (item.label === 'Next step') continue; // The plain-language paragraph is shown above the card.
+    card.append(workflowRow(item.label || 'Next step', item.detail || ''));
+  }
   message.append(card);
 }
 
@@ -416,23 +520,35 @@ async function answer(q) {
     const response = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ message: q, county: selected, history: chatHistory.slice(-8) }),
+      body: JSON.stringify({ message: q, county: selected, language: chatLanguage.value, history: chatHistory.slice(-8) }),
     });
     const data = await response.json();
     if (!response.ok) throw Error(data.error || 'Chat request failed');
     pending.replaceChildren();
     const tag = document.createElement('span');
     tag.className = 'tag';
-    tag.textContent = 'SHAMBA · ' + (data.mode === 'claude' ? 'CLAUDE' : data.mode === 'ai' ? 'AI' : 'MOCK') + ' WORKFLOW';
+    const languageLabel = chatLanguage.selectedOptions[0]?.textContent || 'English';
+    tag.textContent = 'SHAMBA · ' + (data.mode === 'claude' ? 'CLAUDE' : data.mode === 'ai' ? 'AI' : 'MOCK') + ` · ${languageLabel.toUpperCase()}`;
     pending.appendChild(tag);
     const text = document.createElement('div');
     text.className = 'assistant-response';
     renderAssistantMarkdown(text, data.reply);
     pending.appendChild(text);
+    const nextStep = chatLanguage.value === 'en' ? (data.actionItems || []).find((item) => item.label === 'Next step')?.detail : null;
+    if (nextStep) {
+      const nextParagraph = document.createElement('p');
+      nextParagraph.className = 'next-step-paragraph';
+      const label = document.createElement('strong');
+      label.textContent = 'What you can do next: ';
+      nextParagraph.append(label, document.createTextNode(nextStep));
+      pending.appendChild(nextParagraph);
+    }
     if (data.fallback) {
       const meta = document.createElement('div');
       meta.className = 'recmeta';
-      meta.textContent = 'AI provider unavailable; canned reply';
+      meta.textContent = data.languageFallback
+        ? 'AI provider unavailable; showing the English fallback. Select a local language when AI is connected.'
+        : 'AI provider unavailable; source-grounded fallback';
       pending.appendChild(meta);
     }
     appendWorkflowCard(pending, data);

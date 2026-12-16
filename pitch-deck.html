@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A short pitch for Shamba Signal, a Kenya food and climate prototype.">
+  <title>Shamba Signal — Pitch</title>
+  <link rel="stylesheet" href="pitch-deck.css">
+</head>
+<body>
+  <main class="deck" aria-label="Shamba Signal pitch slides">
+    <section class="slide cover active" aria-label="Slide 1 of 8">
+      <img class="cover-art" src="agriculture-artwork.png" alt="Illustration of a Kenyan farmer walking between crops after rain">
+      <div class="cover-copy">
+        <p class="brand">SHAMBA SIGNAL</p>
+        <h1>Weather context for better farm decisions</h1>
+        <p class="cover-subtitle">A county map and chat that show what the forecast says — and what to check next.</p>
+        <p class="eyebrow">KENYA · FOOD &amp; CLIMATE</p>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 2 of 8">
+      <p class="brand">SHAMBA SIGNAL</p>
+      <h2>The problem</h2>
+      <p class="statement">A weather forecast does not tell a farmer what is happening in their field.</p>
+      <p class="body-copy">People need to know what the data can say, what it cannot, and what to check locally before changing a farm plan.</p>
+      <p class="small-note">This is the problem the prototype is designed to address.</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 3 of 8">
+      <p class="brand">SHAMBA SIGNAL</p>
+      <h2>The product</h2>
+      <p class="statement">Choose a county. Read the forecast. Ask what to check.</p>
+      <ol class="steps">
+        <li><span>01</span><div><strong>Select a county</strong><p>The map follows the selected region.</p></div></li>
+        <li><span>02</span><div><strong>See seven-day weather</strong><p>Rain and maximum temperature, with dates and source.</p></div></li>
+        <li><span>03</span><div><strong>Get a careful next step</strong><p>Chat explains the signal and suggests what to verify locally.</p></div></li>
+      </ol>
+    </section>
+
+    <section class="slide" aria-label="Slide 4 of 8">
+      <p class="brand">SHAMBA SIGNAL</p>
+      <h2>Built for a clear decision</h2>
+      <p class="statement">“What should I check before I act?”</p>
+      <div class="answer-block">
+        <p>Check the latest Kenya Meteorological Department forecast. Ask a local extension officer what they are seeing before changing farm plans.</p>
+        <p class="small-note">The map uses one approximate point per county. It is not a county average or a farm reading.</p>
+      </div>
+    </section>
+
+    <section class="slide" aria-label="Slide 5 of 8">
+      <p class="brand">SHAMBA SIGNAL</p>
+      <h2>What the prototype knows</h2>
+      <div class="columns">
+        <div>
+          <h3>Connected now</h3>
+          <ul>
+            <li>47 county boundary shapes</li>
+            <li>Open-Meteo seven-day forecast</li>
+            <li>OpenStreetMap basemap</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Not connected</h3>
+          <ul>
+            <li>KADIC or KIAMIS</li>
+            <li>Soil, farm or livestock records</li>
+            <li>Market data or official alerts</li>
+          </ul>
+        </div>
+      </div>
+      <p class="small-note">Forecasts are model output at approximate county bounding-box centres. County boundaries are third-party geometry, not an official KNBS or IEBC release.</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 6 of 8">
+      <p class="brand">SHAMBA SIGNAL</p>
+      <h2>Five local-language choices</h2>
+      <p class="statement">Kiswahili · Gĩkũyũ · Dholuo · Kalenjin · Kikamba</p>
+      <p class="body-copy">The chat can request replies in these languages when an AI provider is connected. Replies are machine-generated and need review by fluent speakers.</p>
+      <p class="small-note">Without an AI provider, the fallback stays in English. Kalenjin has several varieties; the right form needs local review.</p>
+    </section>
+
+    <section class="slide guidance-slide" aria-label="Slide 7 of 8">
+      <p class="brand">SHAMBA SIGNAL</p>
+      <h2>Farming guidance, with sources</h2>
+      <p class="statement">Practice answers must show the evidence behind them.</p>
+      <ol class="steps">
+        <li><span>01</span><div><strong>Search trusted manuals</strong><p>Page-referenced passages from a Kenya vegetable guide and a climate-risk extension guide.</p></div></li>
+        <li><span>02</span><div><strong>Show the source</strong><p>Chat displays the matching excerpt, PDF page, citation and source link.</p></div></li>
+        <li><span>03</span><div><strong>Say when evidence is missing</strong><p>If no passage supports the question, the assistant must say so instead of guessing.</p></div></li>
+      </ol>
+      <p class="small-note">Keyword retrieval can miss relevant guidance. Manuals are general, not farm-specific advice. The AICCRA guide is licensed for non-commercial use; commercial deployment needs a different source or permission.</p>
+    </section>
+
+    <section class="slide" aria-label="Slide 8 of 8">
+      <p class="brand">SHAMBA SIGNAL</p>
+      <h2>What comes next</h2>
+      <ol class="next-list">
+        <li>Review the chat with farmers and extension officers.</li>
+        <li>Check language replies with fluent local speakers.</li>
+        <li>Add trusted local data only when access and provenance are clear.</li>
+      </ol>
+      <p class="closing">Make climate information easier to understand — and safer to use.</p>
+      <p class="small-note">Early prototype · No live KADIC/KIAMIS access · Not operational farm advice</p>
+    </section>
+  </main>
+  <nav class="controls" aria-label="Slide controls">
+    <button type="button" id="prev" aria-label="Previous slide">←</button>
+    <span id="slide-count" aria-live="polite">1 / 8</span>
+    <button type="button" id="next" aria-label="Next slide">→</button>
+  </nav>
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const count = document.getElementById('slide-count');
+    let index = 0;
+    function show(next) {
+      index = Math.max(0, Math.min(slides.length - 1, next));
+      slides.forEach((slide, i) => {
+        slide.classList.toggle('active', i === index);
+        slide.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+      });
+      count.textContent = `${index + 1} / ${slides.length}`;
+    }
+    document.getElementById('prev').addEventListener('click', () => show(index - 1));
+    document.getElementById('next').addEventListener('click', () => show(index + 1));
+    document.addEventListener('keydown', (event) => {
+      if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(index + 1); }
+      if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(index - 1); }
+      if (event.key === 'Home') show(0);
+      if (event.key === 'End') show(slides.length - 1);
+    });
+    show(0);
+  </script>
+</body>
+</html>
