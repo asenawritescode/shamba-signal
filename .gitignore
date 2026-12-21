@@ -1,3 +1,5 @@
 .env
+AGENTS.md
+CODEX_HANDOFF.md
 node_modules/
 .DS_Store
