@@ -163,6 +163,12 @@ function mockReply(message, county, forecast, guidance) {
     return `I found relevant general guidance, but the offline chat cannot adapt it safely to your farm. Read ${citations}. Check crop stage, field conditions, and local advice before applying it.`;
   }
   const insight = forecastInsight(forecast);
+  if (!county) {
+    if (/^(?:hi|hello|hey|jambo|habari|good morning|good afternoon|good evening)\b/i.test(message)) return 'Habari — I can interpret the public Open-Meteo forecast for any Kenyan county. Ask about rain, heat, or what is changing, or name a county for exact values.';
+    if (/rain|rainfall|precipitation|shower|wet|dry|storm/i.test(message)) return 'The dashboard is ready to check rain across the loaded county forecasts. Name a county for exact seven-day values. The data is an Open-Meteo model forecast at an approximate county bounding-box centre, not an observation or county average.';
+    if (/heat|hot|temperature|warm|cool|cold/i.test(message)) return 'The dashboard can check forecast temperatures across Kenyan counties. Name a county for exact seven-day values. These are Open-Meteo model values at an approximate county bounding-box centre.';
+    return 'I can help interpret the public seven-day Open-Meteo forecast. Name a Kenyan county, or ask about rain, heat, or what is changing. Farm, soil, market and official-warning data are not connected.';
+  }
   if (insight.status === 'Data gap') return `I could not retrieve the public forecast for ${county || 'that location'} just now. No current weather values are available to support a recommendation.`;
   if (/compare/i.test(message)) return 'I only have the selected county forecast in this request, so I cannot make a county comparison.';
   if (/soil|moisture|market|price|farmer|farm record|historical|last season|last year|observation|warning|alert/i.test(message)) return `I don't have connected soil, farm, market, historical or official warning data for ${county}. The available source is a seven-day weather model forecast for an approximate county point. Check KMD and local extension services for verified local information.`;
@@ -184,24 +190,25 @@ async function aiReply(message, county, forecast, turns, language, guidance) {
       : '';
   const system = `${shambaPrompt}\n\nLanguage requirement: Answer in ${language}. Use plain, everyday wording. ${nextStepRule} Keep county names, dates, numbers, units, source names, and the approximate-point limitation accurate. Do not mix in English unless the user asks. For Kalenjin, use a broadly understandable form and avoid specialized dialect terms. The translation may be imperfect; do not pretend it has been reviewed by a fluent local speaker.\n\nSelected county context (JSON): ${JSON.stringify({ county, source: 'Open-Meteo Forecast API', forecast })}${guidanceContext}`;
   const messages = [...turns, { role: 'user', content: message }];
-  const request = claude ? { model: process.env.AI_MODEL || 'claude-sonnet-4-6', system, max_tokens: 450, messages } : { model: process.env.AI_MODEL || 'gpt-4o-mini', messages: [{ role: 'system', content: system }, ...messages], temperature: 0.2, max_tokens: 450 };
+  const request = claude ? { model: process.env.AI_MODEL || 'claude-sonnet-4-6', system, max_tokens: 450, thinking: { type: 'disabled' }, messages } : { model: process.env.AI_MODEL || 'gpt-4o-mini', messages: [{ role: 'system', content: system }, ...messages], temperature: 0.2, max_tokens: 450 };
   const response = await fetch(endpoint, { method: 'POST', headers, body: JSON.stringify(request), signal: AbortSignal.timeout(25000) });
   if (!response.ok) throw new Error(`AI provider returned ${response.status}`);
   const data = await response.json();
   const reply = claude ? data.content?.filter((part) => part.type === 'text').map((part) => part.text).join('\n') : data.choices?.[0]?.message?.content;
   if (!reply?.trim()) throw new Error('AI provider returned an empty response');
-  const countyPattern = county.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  const checkedReply = reply.trim().replace(
-    new RegExp(`\\b(?:(?:a|one)\\s+)?(?:(?:single|representative)\\s+)*point\\s+(?:within|inside|in)\\s+(?:the\\s+)?${countyPattern}\\s+county\\b`, 'gi'),
-    `an approximate point based on the ${county} county bounding-box centre (it may fall outside the county polygon)`,
-  );
+  const checkedReply = county
+    ? reply.trim().replace(
+      new RegExp(`\\b(?:(?:a|one)\\s+)?(?:(?:single|representative)\\s+)*point\\s+(?:within|inside|in)\\s+(?:the\\s+)?${county.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s+county\\b`, 'gi'),
+      `an approximate point based on the ${county} county bounding-box centre (it may fall outside the county polygon)`,
+    )
+    : reply.trim();
   return { reply: checkedReply, mode: claude ? 'claude' : 'ai' };
 }
 async function chat(payload) {
   const message = String(payload.message || '').trim();
   if (!message || message.length > 2000) return { error: 'Enter a message under 2,000 characters.' };
   const county = counties.includes(payload.county) ? payload.county : null;
-  if (!county || !countyPoints.has(county)) return { error: 'Select a county on the map before asking for weather context.' };
+  if (county && !countyPoints.has(county)) return { error: 'Select a valid county on the map before asking for weather context.' };
   const languageCode = chatLanguages.has(payload.language) ? payload.language : 'en';
   const responseLanguage = chatLanguages.get(languageCode);
   const practiceQuestion = isPracticeQuestion(message);

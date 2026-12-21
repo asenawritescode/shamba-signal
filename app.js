@@ -146,6 +146,7 @@ async function loadForecasts() {
       document.getElementById('map-legend').textContent = 'Open-Meteo forecast · county bounding-box centres · lower to higher';
       boundaryLayers.forEach((layer) => layer.setStyle(boundaryStyle(layer === selectedBoundary, layer.countyName)));
       if (selected) renderSelectedForecast(selected);
+      updateChatWelcome();
       return;
     } catch (error) {
       if (attempt === 0) await new Promise((resolve) => setTimeout(resolve, 1200));
@@ -264,6 +265,27 @@ function countyMentioned(message) {
   });
   return hits.length === 1 ? hits[0] : null;
 }
+
+function chatForecastSnapshot() {
+  const forecasts = [...forecastByCounty.entries()].map(([name, forecast]) => ({ name, forecast })).filter(({ forecast }) => forecast?.daily?.time?.length);
+  if (!forecasts.length) return null;
+  const rain = forecasts.map(({ forecast }) => forecast.daily.precipitationMm.reduce((sum, value) => sum + (Number.isFinite(value) ? value : 0), 0));
+  const heat = forecasts.flatMap(({ forecast }) => forecast.daily.maxTemperatureC.filter(Number.isFinite));
+  const dates = forecasts[0].forecast.daily.time;
+  return { count: forecasts.length, start: dates[0], end: dates.at(-1), rainMin: Math.min(...rain), rainMax: Math.max(...rain), heatMin: Math.min(...heat), heatMax: Math.max(...heat) };
+}
+
+function updateChatWelcome() {
+  const welcome = document.getElementById('chat-welcome');
+  if (!welcome) return;
+  const tag = welcome.querySelector('.tag');
+  const snapshot = chatForecastSnapshot();
+  welcome.replaceChildren(tag);
+  welcome.append(document.createTextNode(snapshot
+    ? `The dashboard has ${snapshot.count} county forecasts for ${snapshot.start} to ${snapshot.end}. Ask about rain, heat, or what is changing; name a county for exact local context.`
+    : 'The dashboard is still loading the public forecast. You can ask a question now, and name a county when you want exact local context.'));
+}
+
 function focusCounty(name) {
   choose(name);
   const shape = boundaryLayers.find((layer) => normalizeCountyName(layer.getTooltip()?.getContent()) === normalizeCountyName(name));
@@ -491,18 +513,6 @@ async function answer(q) {
   if (chatSending) return;
   const mentioned = countyMentioned(q);
   if (mentioned) focusCounty(mentioned);
-  if (!selected) {
-    const messages = document.getElementById('messages');
-    const user = document.createElement('div');
-    user.className = 'msg user';
-    user.textContent = q;
-    const reply = document.createElement('div');
-    reply.className = 'msg bot';
-    reply.textContent = 'Choose a county on the map or name one in your question. I need a region to fetch its public forecast.';
-    messages.append(user, reply);
-    messages.scrollTop = messages.scrollHeight;
-    return;
-  }
   chatSending = true;
   const m = document.getElementById('messages');
   const u = document.createElement('div');
@@ -591,6 +601,7 @@ document.querySelectorAll('.quick button').forEach(
 
 renderValueChains();
 loadCountyBoundaries();
+updateChatWelcome();
 
 document.getElementById('layer').addEventListener('change', (event) => {
   activeLayer = event.target.value === 'heat' ? 'heat' : 'rain';
