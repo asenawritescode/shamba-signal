@@ -1,7 +1,7 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
-import { resolve, extname } from 'node:path';
+import { resolve, extname, sep } from 'node:path';
 
 async function loadEnv() {
   if (!existsSync('.env')) return;
@@ -242,7 +242,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') return json(res, 405, { error: 'Method not allowed' });
   const pathname = decodeURIComponent(url.pathname === '/' ? '/index.html' : url.pathname);
   const file = resolve(root, '.' + pathname);
-  if (!file.startsWith(root + '/')) return json(res, 403, { error: 'Forbidden' });
+  if (!file.startsWith(resolve(root) + sep)) return json(res, 403, { error: 'Forbidden' });
   try { const data = await readFile(file); const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.png': 'image/png' }; res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream' }); res.end(req.method === 'HEAD' ? undefined : data); }
   catch { json(res, 404, { error: 'Not found' }); }
 });
